@@ -3,7 +3,7 @@ package "bit-vcs/bithub/cmd/main"
 
 import {
   "mizchi/mars",
-  "moonbitlang/async/js_async",
+  "moonbitlang/core/async/js_async",
 }
 
 // Values
@@ -16,4 +16,3 @@ pub fn fetch(@mars.JsRequest, @mars.JsEnv, @mars.JsExecCtx) -> @js_async.Promise
 // Type aliases
 
 // Traits
-

@@ -187,15 +187,10 @@ test.describe('webhook log', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Workspace landing page
+// Navigation
 // ---------------------------------------------------------------------------
-test('workspace landing page prompts to open a repository', async ({ page }) => {
+test('nav includes pulls link', async ({ page }) => {
   await page.goto('/');
-  await expect(
-    page.getByRole('heading', { level: 2, name: 'Open Repository' }),
-  ).toBeVisible();
-  await expect(page.locator('#ws-repo')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Clone & Open' }),
-  ).toBeVisible();
+  const nav = page.getByRole('navigation', { name: 'navigation' });
+  await expect(nav.getByRole('link', { name: 'pulls' })).toBeVisible();
 });

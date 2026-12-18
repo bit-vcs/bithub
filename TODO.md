@@ -1,6 +1,6 @@
 # TODO
 
-Last updated: 2026-03-17
+Last updated: 2026-12-18
 
 ## Rules
 
@@ -12,24 +12,12 @@ Last updated: 2026-03-17
 
 ### Architecture: split oversized files
 
-- [ ] Split server.mbt into per-page render files
-  - Extract render_commits_page, render_commit_detail_page → `render_commits.mbt`
-  - Extract render_issues_page, render_issue_detail_page → `render_issues.mbt`
-  - Extract render_pulls_page, render_pull_detail_page → `render_pulls.mbt`
-  - Extract render_ci_page, render_ci_run_detail_page → `render_ci.mbt`
-  - Extract render_search_page, render_blame_page → `render_search.mbt`
-  - Extract render_activity_page, render_webhooks_page → `render_misc.mbt`
-  - Extract render_tags_page, render_stats_page → `render_misc.mbt`
-  - Keep routing + layout + helpers in `server.mbt`
 - [ ] Split core package into domain packages
   - `src/core/issues/` — IssueEntry, IssueDetail, create/list/get/update
   - `src/core/pulls/` — PullRequest, create/list/get/merge/close/comment
   - `src/core/ci/` — CiRun, CiJobRun, CiStepRun, process_relay_webhook
   - `src/core/git/` — CommitEntry, BranchEntry, TagEntry, blame, compare
   - Keep Storage trait + ApiState facade in `src/core/`
-- [ ] Extract seed data from api_state.mbt into `seed.mbt`
-  - Move seed_files() to dedicated file
-  - Make seed data optional (only for demo/test mode)
 
 ### Architecture: fix R2 and auth
 
@@ -48,9 +36,7 @@ Last updated: 2026-03-17
 - [x] Fix deprecated is_none()/f!() and strconv import (done 2026-03-17, by agents)
 - [x] Move parse_kv_fields to storage.mbt (done 2026-03-17, by agent)
 - [x] Make route tests resilient (done 2026-03-17, by agent)
-- [ ] Fix remaining 9 deprecated warnings
-  - `fn(ctx)` → arrow function in 8 async handlers (server.mbt)
-  - `fn meth(self : Type, ..)` → `fn Type::meth(..)` in fs_storage.mbt
+- [x] Fix remaining deprecated warnings (done 2026-12-18, latest MoonBit migration)
 
 ### Agent harness
 
@@ -121,3 +107,8 @@ Last updated: 2026-03-17
 - [x] 2026-03-17: Agent harness with tool-use loop (read/write/patch/run/search)
 - [x] 2026-03-17: MoonBit skills injected into agent system prompt
 - [x] 2026-03-17: Agent successfully completed coding task (parse_int_safe tests)
+- [x] 2026-03-17: Extracted seed data into `src/core/seed.mbt` (`ApiState::with_storage` runs without seed)
+- [x] 2026-12-18: Migrated to the latest MoonBit toolchain and updated all dependencies (#5)
+- [x] 2026-12-18: Extracted `cmd/bithub` into the `bit-vcs/bithub/viewer` library package (#6)
+- [x] 2026-12-18: Dropped deprecated `moon_yazi` by pinning `moon_swash` 0.2.0 (#7)
+- [x] 2026-12-18: Split `mars_http/pages.mbt` into per-page `render_*.mbt` files

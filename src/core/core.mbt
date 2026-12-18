@@ -8,66 +8,30 @@ pub struct RouteSpec {
 ///|
 pub fn mars_route_specs() -> Array[RouteSpec] {
   [
-    { id: "home", http_method: "GET", path: "/" },
-    { id: "healthz", http_method: "GET", path: "/healthz" },
-    { id: "readme", http_method: "GET", path: "/readme" },
-    { id: "filer", http_method: "GET", path: "/filer" },
-    { id: "file", http_method: "GET", path: "/file" },
-    {
-      id: "actions",
-      http_method: "GET",
-      path: "/actions",
-    },
-    {
-      id: "actions_workflows",
-      http_method: "GET",
-      path: "/actions/workflows",
-    },
+    { id: "home", http_method: "GET", path: "/", },
+    { id: "healthz", http_method: "GET", path: "/healthz", },
+    { id: "readme", http_method: "GET", path: "/readme", },
+    { id: "filer", http_method: "GET", path: "/filer", },
+    { id: "file", http_method: "GET", path: "/file", },
+    { id: "actions", http_method: "GET", path: "/actions", },
+    { id: "actions_workflows", http_method: "GET", path: "/actions/workflows", },
     {
       id: "actions_workflow",
       http_method: "GET",
       path: "/actions/workflows/:file",
     },
-    {
-      id: "actions_run",
-      http_method: "GET",
-      path: "/actions/runs/:id",
-    },
-    {
-      id: "commits",
-      http_method: "GET",
-      path: "/commits",
-    },
-    {
-      id: "commit_detail",
-      http_method: "GET",
-      path: "/commit/:sha",
-    },
-    {
-      id: "branches",
-      http_method: "GET",
-      path: "/branches",
-    },
-    {
-      id: "blame",
-      http_method: "GET",
-      path: "/blame",
-    },
-    {
-      id: "issues_create",
-      http_method: "POST",
-      path: "/api/issues",
-    },
+    { id: "actions_run", http_method: "GET", path: "/actions/runs/:id", },
+    { id: "commits", http_method: "GET", path: "/commits", },
+    { id: "commit_detail", http_method: "GET", path: "/commit/:sha", },
+    { id: "branches", http_method: "GET", path: "/branches", },
+    { id: "blame", http_method: "GET", path: "/blame", },
+    { id: "issues_create", http_method: "POST", path: "/api/issues", },
     {
       id: "issues_comment",
       http_method: "POST",
       path: "/api/issues/:id/comments",
     },
-    {
-      id: "webhook_relay",
-      http_method: "POST",
-      path: "/api/webhook/relay",
-    },
+    { id: "webhook_relay", http_method: "POST", path: "/api/webhook/relay", },
     {
       id: "actions_run_status",
       http_method: "POST",

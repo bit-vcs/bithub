@@ -1,5 +1,5 @@
 ///|
-pub fn scan_repo_files(root : String, limit : Int) -> Array[String] {
+pub fn scan_repo_files(root : String, limit : Int32) -> Array[String] {
   let out : Array[String] = []
   scan_repo_files_recursive(root, "", out, limit)
   out.sort_by(fn(a, b) { String::compare(a, b) })
@@ -39,7 +39,7 @@ fn scan_repo_files_recursive(
   root : String,
   rel_dir : String,
   out : Array[String],
-  limit : Int,
+  limit : Int32,
 ) -> Unit {
   if out.length() >= limit {
     return
@@ -55,7 +55,7 @@ fn scan_repo_files_recursive(
     if out.length() >= limit {
       return
     }
-    if !(should_skip_name(name)) {
+    if !should_skip_name(name) {
       let rel_path = if rel_dir.length() == 0 {
         name
       } else {

@@ -2,9 +2,10 @@
 package "bit-vcs/bithub/core"
 
 import {
-  "mizchi/bit/object",
-  "mizchi/bit/types",
-  "mizchi/bit/x/kv",
+  "mizchi/bit_object",
+  "mizchi/bit_types",
+  "mizchi/bitx_kv",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -20,21 +21,21 @@ pub fn home_text() -> String
 
 pub fn load_files_into_storage(&Storage, String, Array[String]) -> Unit
 
-pub fn load_git_branches_into_storage(&Storage, &@types.RepoFileSystem, String) -> Unit
+pub fn load_git_branches_into_storage(&Storage, &@bit_types.RepoFileSystem, String) -> Unit
 
-pub fn load_git_commits_into_storage(&Storage, &@types.RepoFileSystem, String, max_count? : Int) -> Unit
+pub fn load_git_commits_into_storage(&Storage, &@bit_types.RepoFileSystem, String, max_count? : Int32) -> Unit
 
-pub fn load_git_tags_into_storage(&Storage, &@types.RepoFileSystem, String) -> Unit
+pub fn load_git_tags_into_storage(&Storage, &@bit_types.RepoFileSystem, String) -> Unit
 
-pub fn load_relay_issues_into_storage(&Storage, String) -> Int
+pub fn load_relay_issues_into_storage(&Storage, String) -> Int32
 
 pub fn load_workflow_files(&Storage, String) -> Unit
 
 pub fn mars_route_specs() -> Array[RouteSpec]
 
-pub fn parse_int_safe(String) -> Int
+pub fn parse_int_safe(String) -> Int32
 
-pub fn scan_files(String, limit? : Int) -> Array[String]
+pub fn scan_files(String, limit? : Int32) -> Array[String]
 
 pub fn seed_files(&Storage) -> Unit
 
@@ -61,7 +62,7 @@ pub struct ApiState {
   store : &Storage
   repo_root : String
 }
-pub fn ApiState::activity_feed(Self, limit? : Int) -> Array[ActivityEvent]
+pub fn ApiState::activity_feed(Self, limit? : Int32) -> Array[ActivityEvent]
 pub fn ApiState::activity_rss(Self, String) -> String
 pub fn ApiState::add_comment(Self, String, String, String, String) -> Bool
 pub fn ApiState::add_pr_comment(Self, String, String, String, String) -> Bool
@@ -91,17 +92,17 @@ pub fn ApiState::list_tags(Self) -> Array[TagEntry]
 pub fn ApiState::list_tokens(Self) -> Array[TokenInfo]
 pub fn ApiState::list_webhooks(Self) -> Array[WebhookLogEntry]
 pub fn ApiState::list_workflows(Self) -> Array[WorkflowEntry]
-pub fn ApiState::log_webhook(Self, String, String, String, String, Int) -> Unit
+pub fn ApiState::log_webhook(Self, String, String, String, String, Int32) -> Unit
 pub fn ApiState::lookup_file(Self, String) -> FileLookup
 pub fn ApiState::merge_pull_request(Self, String) -> Bool
 pub fn ApiState::new() -> Self
-pub fn ApiState::process_relay_webhook(Self, Json) -> Array[CiRun]
+pub fn ApiState::process_relay_webhook(Self, @json.Json) -> Array[CiRun]
 pub fn ApiState::readme_markdown(Self) -> String
 pub fn ApiState::repo_stats(Self) -> RepoStats
 pub fn ApiState::resolve_token(Self, String) -> TokenInfo?
-pub fn ApiState::search(Self, String, max_results? : Int) -> Array[SearchResult]
+pub fn ApiState::search(Self, String, max_results? : Int32) -> Array[SearchResult]
 pub fn ApiState::update_issue_state(Self, String, String) -> Bool
-pub fn ApiState::update_step_status(Self, String, String, Int, String, String) -> Bool
+pub fn ApiState::update_step_status(Self, String, String, Int32, String, String) -> Bool
 pub fn ApiState::with_storage(&Storage) -> Self
 pub fn ApiState::workflow_detail(Self, String) -> WorkflowDetail?
 
@@ -112,7 +113,7 @@ pub enum AuthResult {
 }
 
 pub struct BlameLine {
-  line_number : Int
+  line_number : Int32
   content : String
   commit_sha : String
   author : String
@@ -170,14 +171,14 @@ pub struct CiSpawnRequest {
 }
 
 pub struct CiSpawnStep {
-  index : Int
+  index : Int32
   name : String
   uses : String
   run_cmd : String
 }
 
 pub struct CiStepRun {
-  index : Int
+  index : Int32
   name : String
   status : String
   started_at : String
@@ -225,7 +226,7 @@ pub struct FileEntry {
 }
 
 pub struct FileLookup {
-  status : Int
+  status : Int32
   path : String
   content : String?
 }
@@ -233,27 +234,31 @@ pub struct FileLookup {
 pub struct FsStorage {
   root : String
 }
+pub fn FsStorage::get(Self, String) -> Bytes?
+pub fn FsStorage::has(Self, String) -> Bool
+pub fn FsStorage::list(Self, String) -> Array[String]
 pub fn FsStorage::new(String) -> Self
+pub fn FsStorage::set_string(Self, String, String) -> Unit
 pub impl Storage for FsStorage
 
 pub struct IdbGitFs {
   prefix : String
 }
 pub fn IdbGitFs::new(prefix? : String) -> Self
-pub impl @types.FileSystem for IdbGitFs
-pub impl @types.RepoFileSystem for IdbGitFs
+pub impl @bit_types.FileSystem for IdbGitFs
+pub impl @bit_types.RepoFileSystem for IdbGitFs
 
 pub struct IdbGitRepo {
   fs : IdbGitFs
   root : String
   git_dir : String
 }
-pub fn IdbGitRepo::add_and_commit(Self, Array[String], String, String) -> @object.ObjectId raise @object.GitError
-pub fn IdbGitRepo::head_commit(Self) -> @object.ObjectId?
-pub fn IdbGitRepo::init(Self) -> Unit raise @object.GitError
+pub fn IdbGitRepo::add_and_commit(Self, Array[String], String, String) -> @bit_object.ObjectId raise @bit_object.GitError
+pub fn IdbGitRepo::head_commit(Self) -> @bit_object.ObjectId?
+pub fn IdbGitRepo::init(Self) -> Unit raise @bit_object.GitError
 pub fn IdbGitRepo::new(workspace? : String) -> Self
 pub fn IdbGitRepo::read_file(Self, String) -> String?
-pub fn IdbGitRepo::write_file(Self, String, String) -> Unit raise @object.GitError
+pub fn IdbGitRepo::write_file(Self, String, String) -> Unit raise @bit_object.GitError
 
 pub struct IssueComment {
   author : String
@@ -278,16 +283,20 @@ pub struct IssueEntry {
 pub struct MapStorage {
   data : Map[String, String]
 }
+pub fn MapStorage::get(Self, String) -> Bytes?
+pub fn MapStorage::has(Self, String) -> Bool
+pub fn MapStorage::list(Self, String) -> Array[String]
 pub fn MapStorage::new() -> Self
+pub fn MapStorage::set_string(Self, String, String) -> Unit
 pub impl Storage for MapStorage
 
 pub struct MemoryStorage {
-  kv : @kv.Kv
+  kv : @bitx_kv.Kv
 }
 pub fn MemoryStorage::new_seeded() -> Self
 
 pub struct NodeFs {
-  _dummy : Int
+  _dummy : Int32
 }
 pub fn NodeFs::new() -> Self
 
@@ -310,23 +319,28 @@ pub struct PullRequestDetail {
 pub struct R2Storage {
   bucket_name : String
 }
+pub fn R2Storage::get(Self, String) -> Bytes?
+pub fn R2Storage::has(Self, String) -> Bool
+pub fn R2Storage::list(Self, String) -> Array[String]
 pub fn R2Storage::new(String) -> Self
+pub fn R2Storage::set_string(Self, String, String) -> Unit
 pub impl Storage for R2Storage
 
 pub struct RepoStats {
-  file_count : Int
-  commit_count : Int
-  branch_count : Int
-  issue_count : Int
-  pr_count : Int
-  contributors : Array[(String, Int)]
+  file_count : Int32
+  commit_count : Int32
+  branch_count : Int32
+  issue_count : Int32
+  pr_count : Int32
+  contributors : Array[(String, Int32)]
 }
 
+#derive(Eq)
 pub enum Role {
   Owner
   Write
   Read
-} derive(Eq)
+}
 pub fn Role::can_admin(Self) -> Bool
 pub fn Role::can_write(Self) -> Bool
 pub fn Role::to_string(Self) -> String
@@ -339,7 +353,7 @@ pub struct RouteSpec {
 
 pub struct SearchResult {
   path : String
-  line_number : Int
+  line_number : Int32
   line : String
 }
 
@@ -359,7 +373,7 @@ pub struct WebhookLogEntry {
   event_type : String
   source : String
   timestamp : String
-  triggered : Int
+  triggered : Int32
 }
 
 pub struct WorkflowDetail {
@@ -372,7 +386,7 @@ pub struct WorkflowDetail {
 pub struct WorkflowEntry {
   filename : String
   name : String
-  job_count : Int
+  job_count : Int32
   triggers : Array[String]
 }
 
@@ -380,7 +394,7 @@ pub struct WorkflowJobSummary {
   id : String
   name : String
   runs_on : Array[String]
-  step_count : Int
+  step_count : Int32
   steps : Array[WorkflowStepSummary]
 }
 
@@ -400,4 +414,3 @@ pub(open) trait Storage {
   fn list(Self, String) -> Array[String]
   fn has(Self, String) -> Bool
 }
-

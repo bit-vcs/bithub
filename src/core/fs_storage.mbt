@@ -24,7 +24,7 @@ fn FsStorage::fs_key_path(self : FsStorage, key : String) -> String {
 }
 
 ///|
-pub impl Storage for FsStorage with get(self, key) {
+pub impl Storage for FsStorage with fn get(self, key) {
   match fs_read_bytes(self.fs_key_path(key)) {
     Some(bytes) => Some(bytes)
     None => None
@@ -32,7 +32,7 @@ pub impl Storage for FsStorage with get(self, key) {
 }
 
 ///|
-pub impl Storage for FsStorage with set_string(self, key, value) {
+pub impl Storage for FsStorage with fn set_string(self, key, value) {
   let path = self.fs_key_path(key)
   let dir = fs_parent(path)
   fs_mkdir_p(dir)
@@ -40,7 +40,7 @@ pub impl Storage for FsStorage with set_string(self, key, value) {
 }
 
 ///|
-pub impl Storage for FsStorage with list(self, prefix) {
+pub impl Storage for FsStorage with fn list(self, prefix) {
   let dir = if prefix.length() == 0 {
     self.root
   } else {
@@ -50,7 +50,7 @@ pub impl Storage for FsStorage with list(self, prefix) {
 }
 
 ///|
-pub impl Storage for FsStorage with has(self, key) {
+pub impl Storage for FsStorage with fn has(self, key) {
   fs_is_file(self.fs_key_path(key))
 }
 
@@ -76,7 +76,7 @@ extern "js" fn fs_write_string(path : String, content : String) -> Unit =
   #| }
 
 ///|
-extern "js" fn fs_readdir(path : String) -> Array[String] =
+extern "js" fn fs_readdir_ffi(path : String) -> FixedArray[String] =
   #| (path) => {
   #|   try {
   #|     const fs = require("node:fs");
@@ -85,6 +85,11 @@ extern "js" fn fs_readdir(path : String) -> Array[String] =
   #|     return [];
   #|   }
   #| }
+
+///|
+fn fs_readdir(path : String) -> Array[String] {
+  Array::from_fixed_array(fs_readdir_ffi(path))
+}
 
 ///|
 extern "js" fn fs_is_file(path : String) -> Bool =
@@ -112,3 +117,6 @@ extern "js" fn fs_parent(path : String) -> String =
   #|   const idx = path.lastIndexOf('/');
   #|   return idx > 0 ? path.slice(0, idx) : '.';
   #| }
+
+///|
+pub extend FsStorage with Storage::{get, set_string, list, has}

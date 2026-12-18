@@ -1,13 +1,10 @@
-supported_targets = "js"
-
 import {
-  "mizchi/luna" @luna,
-  "bit-vcs/bithub/adapters/ui_components" @components,
-  "mizchi/mars" @mars,
-  "mizchi/markdown" @markdown,
-  "mizchi/sol" @sol,
-  "bit-vcs/bithub/core" @core,
+  "mizchi/luna",
+  "mizchi/luna_components" @components,
+  "mizchi/mars",
+  "mizchi/markdown",
+  "mizchi/sol",
+  "bit-vcs/bithub/core",
 }
 
-options(
-)
+supported_targets = "js"

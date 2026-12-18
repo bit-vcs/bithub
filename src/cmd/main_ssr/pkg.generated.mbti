@@ -11,4 +11,3 @@ pub fn ensure_sol_reschedule_symbol() -> Unit
 // Type aliases
 
 // Traits
-

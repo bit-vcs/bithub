@@ -1,14 +1,15 @@
-supported_targets = "js"
-
 import {
-  "bit-vcs/bithub/cmd/bithub" @bithub,
-  "mizchi/js/builtins/date" @jdate,
-  "mizchi/js/node/process" @nprocess,
-  "moonbitlang/core/string" @string,
+  "bit-vcs/bithub/viewer",
+  "mizchi/js_builtin/date" @jdate,
+  "mizchi/js_node/process" @nprocess,
+  "moonbitlang/core/string",
 }
 
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
 options(
-  is_main: true,
   link: { "js": { "format": "cjs" } },
   targets: { "main.mbt": [ "js" ] },
 )

@@ -157,41 +157,43 @@ fn render_home_page() -> String {
     #|</script>
   render_layout("bithub", [
     @luna.raw_html("<style>" + home_css + "</style>"),
-    @luna.raw_html((
-      #|<div class="landing">
-      #|<h1>bithub</h1>
-      #|<p>Browse and collaborate on any GitHub repository.</p>
-      #|
-      #|<div class="section">
-      #|  <h2>Identity</h2>
-      #|  <label>Display Name</label>
-      #|  <input id="id-name" placeholder="anonymous" onchange="updateDisplayName()" />
-      #|  <div class="identity-info">Fingerprint: <code id="id-fp">loading...</code> <span id="id-status"></span></div>
-      #|  <div class="btn-row">
-      #|    <button class="btn btn-secondary" onclick="exportIdentity()">Export key</button>
-      #|    <button class="btn btn-secondary" onclick="importIdentity()">Import key</button>
-      #|  </div>
-      #|  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
-      #|    <label>Storage</label>
-      #|    <div class="identity-info">Mode: <code id="storage-mode">indexeddb</code></div>
-      #|    <button class="btn btn-secondary" style="margin-top:8px;" onclick="connectFS()">Connect File System</button>
-      #|  </div>
-      #|</div>
-      #|
-      #|<form class="section" onsubmit="openWorkspace(event)">
-      #|  <h2>Open Repository</h2>
-      #|  <label>Repository (owner/repo)</label>
-      #|  <input id="ws-repo" placeholder="e.g. bit-vcs/bit-relay" required />
-      #|  <button id="ws-btn" class="btn" type="submit">Clone &amp; Open</button>
-      #|  <div id="ws-progress" class="ws-progress"><div class="ws-progress-track"><div id="ws-bar" class="ws-progress-bar" style="width:0%"></div></div><div id="ws-progress-text" class="ws-progress-text"></div></div>
-      #|</form>
-      #|
-      #|<div class="ws-recent"><h3>Recent workspaces</h3><div id="ws-recent-list"></div></div>
-      #|</div>
-    )),
-  ]) + home_js
+    @luna.raw_html(
+      (
+        #|<div class="landing">
+        #|<h1>bithub</h1>
+        #|<p>Browse and collaborate on any GitHub repository.</p>
+        #|
+        #|<div class="section">
+        #|  <h2>Identity</h2>
+        #|  <label>Display Name</label>
+        #|  <input id="id-name" placeholder="anonymous" onchange="updateDisplayName()" />
+        #|  <div class="identity-info">Fingerprint: <code id="id-fp">loading...</code> <span id="id-status"></span></div>
+        #|  <div class="btn-row">
+        #|    <button class="btn btn-secondary" onclick="exportIdentity()">Export key</button>
+        #|    <button class="btn btn-secondary" onclick="importIdentity()">Import key</button>
+        #|  </div>
+        #|  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        #|    <label>Storage</label>
+        #|    <div class="identity-info">Mode: <code id="storage-mode">indexeddb</code></div>
+        #|    <button class="btn btn-secondary" style="margin-top:8px;" onclick="connectFS()">Connect File System</button>
+        #|  </div>
+        #|</div>
+        #|
+        #|<form class="section" onsubmit="openWorkspace(event)">
+        #|  <h2>Open Repository</h2>
+        #|  <label>Repository (owner/repo)</label>
+        #|  <input id="ws-repo" placeholder="e.g. bit-vcs/bit-relay" required />
+        #|  <button id="ws-btn" class="btn" type="submit">Clone &amp; Open</button>
+        #|  <div id="ws-progress" class="ws-progress"><div class="ws-progress-track"><div id="ws-bar" class="ws-progress-bar" style="width:0%"></div></div><div id="ws-progress-text" class="ws-progress-text"></div></div>
+        #|</form>
+        #|
+        #|<div class="ws-recent"><h3>Recent workspaces</h3><div id="ws-recent-list"></div></div>
+        #|</div>
+      ),
+    ),
+  ]) +
+  home_js
 }
-
 
 ///|
 fn render_workspace_spa(ws : String) -> String {
@@ -277,24 +279,11 @@ fn render_workspace_spa(ws : String) -> String {
     #|  const ta=document.getElementById('editor');
     #|  ta.addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart,end=ta.selectionEnd;ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(end);ta.selectionStart=ta.selectionEnd=s+2;}});
     #|}
-    #|function simpleHash(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0;}return (h>>>0).toString(16).padStart(8,'0');}
     #|async function saveEdit(){
     #|  const ta=document.getElementById('editor');
     #|  if(!ta)return;
     #|  await idbPut(KEY_PFX+_editPath,ta.value);
-    #|  await promptCommit(_editPath);
-    #|}
-    #|async function promptCommit(path){
-    #|  const msg=prompt('Commit message:','Edit '+path);
-    #|  if(!msg){navigate(subPath(),false);return;}
-    #|  const sha=simpleHash(msg+Date.now()+Math.random());
-    #|  const headSha=await idbGet('ws:'+WS_ID+':HEAD')||'';
-    #|  const commit={sha,message:msg,author:'anonymous',date:new Date().toISOString(),parent:headSha,files:[{path,action:'modify'}]};
-    #|  await idbPut('ws:'+WS_ID+':commit:'+sha,JSON.stringify(commit));
-    #|  await idbPut('ws:'+WS_ID+':HEAD',sha);
-    #|  const c=document.getElementById('spa-content');
-    #|  c.innerHTML='<div class="commit-ok" style="padding:16px;background:var(--pre);border:1px solid var(--border);border-radius:6px;margin:12px 0;"><strong>Committed</strong> <code>'+esc(sha.slice(0,8))+'</code> — '+esc(msg)+'</div>';
-    #|  setTimeout(()=>navigate(subPath(),false),1500);
+    #|  navigate(subPath(),false);
     #|}
     #|
     #|// --- Commits ---
@@ -338,18 +327,21 @@ fn render_workspace_spa(ws : String) -> String {
     #|.file-toolbar{display:flex;gap:8px;margin:8px 0;}
     #|#editor{width:100%;min-height:400px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.5;background:var(--pre);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:12px;resize:vertical;tab-size:2;box-sizing:border-box;}
     #|</style>
-  render_layout(
-    "workspace",
-    [
-      @luna.h("h1", [("id", @luna.attr_static("spa-title"))], [
-        @luna.text("loading..."),
-      ]),
-      @luna.h("div", [("id", @luna.attr_static("spa-content"))], [
-        @luna.text("loading..."),
-      ]),
-      @luna.raw_html(
-        "<script>document.body.dataset.wsPrefix='" + prefix + "';document.body.dataset.wsId='" + ws + "';</script>",
-      ),
-    ],
-  ) + spa_css + spa_js
+  render_layout("workspace", [
+    @luna.h("h1", [("id", @luna.attr_static("spa-title"))], [
+      @luna.text("loading..."),
+    ]),
+    @luna.h("div", [("id", @luna.attr_static("spa-content"))], [
+      @luna.text("loading..."),
+    ]),
+    @luna.raw_html(
+      "<script>document.body.dataset.wsPrefix='" +
+      prefix +
+      "';document.body.dataset.wsId='" +
+      ws +
+      "';</script>",
+    ),
+  ]) +
+  spa_css +
+  spa_js
 }
