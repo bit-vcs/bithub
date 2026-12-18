@@ -1,4 +1,5 @@
-///| Register all JSON API routes (POST /api/*).
+///|
+/// Register all JSON API routes (POST /api/*).
 /// These are pure data endpoints — no HTML rendering, no UI dependencies.
 /// Any UI implementation can reuse these routes unchanged.
 fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
@@ -33,14 +34,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
             now_epoch_string(),
             runs.length(),
           )
-          let resp : Map[String, Json] = {}
-          resp.set("triggered", runs.length().to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("triggered", Json(runs.length()))
+          ctx.json(Json(resp))
         }
         None => {
-          let err : Map[String, Json] = {}
-          err.set("error", "invalid json".to_json())
-          ctx.json(err.to_json(), status=400)
+          let err : Map[String, Json] = Map([])
+          err.set("error", Json("invalid json"))
+          ctx.json(Json(err), status=400)
         }
       }
     }),
@@ -53,40 +54,40 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match json_opt {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let run_id = match obj.get("run_id") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing run_id".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing run_id"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let job_id = match obj.get("job_id") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing job_id".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing job_id"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let step_index = match obj.get("step_index") {
             Some(Number(n, ..)) => n.to_int()
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing step_index".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing step_index"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let status = match obj.get("status") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing status".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing status"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let timestamp = timestamp_or_now(
@@ -98,14 +99,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
           let ok = api.update_step_status(
             run_id, job_id, step_index, status, timestamp,
           )
-          let resp : Map[String, Json] = {}
-          resp.set("ok", ok.to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("ok", Json(ok))
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -117,16 +118,16 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let title = match obj.get("title") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing title".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing title"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let body = match obj.get("body") {
@@ -144,14 +145,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
             },
           )
           let id = api.create_issue(title, body, author, timestamp)
-          let resp : Map[String, Json] = {}
-          resp.set("id", id.to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("id", Json(id))
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -162,23 +163,23 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       guard require_write(api, ctx) is Some(token_info) else { return }
       let issue_id = ctx.param("id").unwrap_or("")
       if issue_id.length() == 0 {
-        let e : Map[String, Json] = {}
-        e.set("error", "missing issue id".to_json())
-        return ctx.json(e.to_json(), status=400)
+        let e : Map[String, Json] = Map([])
+        e.set("error", Json("missing issue id"))
+        return ctx.json(Json(e), status=400)
       }
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let body = match obj.get("body") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing body".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing body"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let author = match obj.get("author") {
@@ -192,17 +193,17 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
             },
           )
           let ok = api.add_comment(issue_id, author, body, timestamp)
-          let resp : Map[String, Json] = {}
-          resp.set("ok", ok.to_json())
-          if not(ok) {
-            resp.set("error", "issue not found".to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("ok", Json(ok))
+          if !ok {
+            resp.set("error", Json("issue not found"))
           }
-          ctx.json(resp.to_json())
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -214,24 +215,24 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let path = match obj.get("path") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing path".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing path"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let content = match obj.get("content") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing content".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing content"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let message = match obj.get("message") {
@@ -249,19 +250,19 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
             },
           )
           let result = api.edit_file(path, content, message, author, timestamp)
-          let resp : Map[String, Json] = {}
-          resp.set("ok", result.ok.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("ok", Json(result.ok))
           if result.ok {
-            resp.set("commit_sha", result.commit_sha.to_json())
+            resp.set("commit_sha", Json(result.commit_sha))
           } else {
-            resp.set("error", result.error.to_json())
+            resp.set("error", Json(result.error))
           }
-          ctx.json(resp.to_json())
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -273,14 +274,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           guard obj.get("files") is Some(Array(files_arr)) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "missing files array".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("missing files array"))
+            return ctx.json(Json(e), status=400)
           }
           let mut synced = 0
           for item in files_arr {
@@ -296,14 +297,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
             api.store.set_string(path, content)
             synced += 1
           }
-          let resp : Map[String, Json] = {}
-          resp.set("synced", synced.to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("synced", Json(synced))
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -316,16 +317,16 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let body = match obj.get("body") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing body".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing body"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let author = match obj.get("author") {
@@ -339,14 +340,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
             },
           )
           let ok = api.add_pr_comment(pr_id, author, body, timestamp)
-          let resp : Map[String, Json] = {}
-          resp.set("ok", ok.to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("ok", Json(ok))
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -359,27 +360,27 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let state = match obj.get("state") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing state (open/closed)".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing state (open/closed)"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let ok = api.update_issue_state(issue_id, state)
-          let resp : Map[String, Json] = {}
-          resp.set("ok", ok.to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("ok", Json(ok))
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -391,16 +392,16 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       match ctx.body_json() {
         Some(json) => {
           guard json is Object(obj) else {
-            let e : Map[String, Json] = {}
-            e.set("error", "invalid payload".to_json())
-            return ctx.json(e.to_json(), status=400)
+            let e : Map[String, Json] = Map([])
+            e.set("error", Json("invalid payload"))
+            return ctx.json(Json(e), status=400)
           }
           let title = match obj.get("title") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing title".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing title"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let body = match obj.get("body") {
@@ -410,17 +411,17 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
           let base_ref = match obj.get("base") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing base".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing base"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let head_ref = match obj.get("head") {
             Some(String(s)) => s
             _ => {
-              let e : Map[String, Json] = {}
-              e.set("error", "missing head".to_json())
-              return ctx.json(e.to_json(), status=400)
+              let e : Map[String, Json] = Map([])
+              e.set("error", Json("missing head"))
+              return ctx.json(Json(e), status=400)
             }
           }
           let author = match obj.get("author") {
@@ -436,14 +437,14 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
           let id = api.create_pull_request(
             title, body, author, base_ref, head_ref, timestamp,
           )
-          let resp : Map[String, Json] = {}
-          resp.set("id", id.to_json())
-          ctx.json(resp.to_json())
+          let resp : Map[String, Json] = Map([])
+          resp.set("id", Json(id))
+          ctx.json(Json(resp))
         }
         None => {
-          let e : Map[String, Json] = {}
-          e.set("error", "invalid json".to_json())
-          ctx.json(e.to_json(), status=400)
+          let e : Map[String, Json] = Map([])
+          e.set("error", Json("invalid json"))
+          ctx.json(Json(e), status=400)
         }
       }
     }),
@@ -454,9 +455,9 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       guard require_write(api, ctx) is Some(_) else { return }
       let pr_id = ctx.param("id").unwrap_or("")
       let ok = api.merge_pull_request(pr_id)
-      let resp : Map[String, Json] = {}
-      resp.set("ok", ok.to_json())
-      ctx.json(resp.to_json())
+      let resp : Map[String, Json] = Map([])
+      resp.set("ok", Json(ok))
+      ctx.json(Json(resp))
     }),
   )
   app.post(
@@ -465,9 +466,9 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
       guard require_write(api, ctx) is Some(_) else { return }
       let pr_id = ctx.param("id").unwrap_or("")
       let ok = api.close_pull_request(pr_id)
-      let resp : Map[String, Json] = {}
-      resp.set("ok", ok.to_json())
-      ctx.json(resp.to_json())
+      let resp : Map[String, Json] = Map([])
+      resp.set("ok", Json(ok))
+      ctx.json(Json(resp))
     }),
   )
   app.post(
@@ -483,9 +484,9 @@ fn register_api_routes(app : @mars.Server, api : @core.ApiState) -> Unit {
         "room": "main",
         "target": "session:local",
       })
-      let resp : Map[String, Json] = {}
-      resp.set("triggered", runs.length().to_json())
-      ctx.json(resp.to_json())
+      let resp : Map[String, Json] = Map([])
+      resp.set("triggered", Json(runs.length()))
+      ctx.json(Json(resp))
     }),
   )
 }

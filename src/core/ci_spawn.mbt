@@ -22,7 +22,7 @@ pub struct CiSpawnRequest {
 
 ///|
 pub struct CiSpawnStep {
-  index : Int
+  index : Int32
   name : String
   uses : String
   run_cmd : String
@@ -35,7 +35,7 @@ pub fn ApiState::build_spawn_requests(
 ) -> Array[CiSpawnRequest] {
   let requests : Array[CiSpawnRequest] = []
   match self.get_ci_run_detail(run_id) {
-    Some(detail) => {
+    Some(detail) =>
       for job_detail in detail.jobs {
         let steps : Array[CiSpawnStep] = []
         for step in job_detail.steps {
@@ -55,7 +55,6 @@ pub fn ApiState::build_spawn_requests(
           ref_name: detail.run.ref_name,
         })
       }
-    }
     None => ()
   }
   requests
@@ -66,7 +65,7 @@ pub fn spawn_request_to_env_json(
   req : CiSpawnRequest,
   config : CiSpawnConfig,
 ) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder::StringBuilder()
   sb.write_string("{")
   sb.write_string("\"BITHUB_URL\":\"" + config.bithub_url + "\",")
   sb.write_string("\"BITHUB_TOKEN\":\"" + config.bithub_token + "\",")
@@ -112,10 +111,7 @@ extern "js" fn base64_encode_js(input : String) -> String =
 ///|
 /// Fire-and-forget: POST spawn request to orchestrator.
 /// Returns true if the request was sent (not necessarily completed).
-pub fn fire_spawn_request(
-  config : CiSpawnConfig,
-  req : CiSpawnRequest,
-) -> Bool {
+pub fn fire_spawn_request(config : CiSpawnConfig, req : CiSpawnRequest) -> Bool {
   let env_json = spawn_request_to_env_json(req, config)
   let payload = "{\"image\":\"" +
     config.container_image +

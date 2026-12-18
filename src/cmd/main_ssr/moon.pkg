@@ -1,15 +1,15 @@
 import {
-  "bit-vcs/bithub/adapters/mars_http" @mars_http,
-  "mizchi/js/node/process" @nprocess,
-  "mizchi/sol" @sol,
-  "moonbitlang/core/strconv" @strconv,
+  "bit-vcs/bithub/adapters/mars_http",
+  "mizchi/js_node/process" @nprocess,
+  "mizchi/sol",
+  "moonbitlang/core/string",
 }
 
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
 options(
-  "supported-targets": "js",
-  is_main: true,
   link: { "js": { "format": "cjs" } },
-  targets: {
-    "main.mbt": [ "js" ],
-  },
+  targets: { "main.mbt": [ "js" ] },
 )

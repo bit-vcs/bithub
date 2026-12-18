@@ -5,7 +5,7 @@ An experimental repository for a GitHub-like UI that works with `bit`.
 ## Current Direction
 
 - HTTP routing via `mars`
-- SSR rendering with `sol` + `luna/x/components`
+- SSR rendering with `sol` + `luna_components`
 - Targeting Cloudflare Workers (JS target)
 
 See `docs/mars-sol-boundary.md` for the architecture breakdown.
@@ -35,7 +35,7 @@ pnpm test:e2e:cf      # src/cmd/main fetch (Cloudflare-style)
 ## Benchmark
 
 ```bash
-moon bench -p bit-vcs/bithub/cmd/bithub --target js -f bench_viewer_test.mbt
+moon bench -p bit-vcs/bithub/viewer --target js -f bench_viewer_test.mbt
 pnpm bench
 moon run src/cmd/bithub_bench --target js -- . 20
 ```
@@ -63,7 +63,7 @@ Launch a minimal UI to browse the current repository in a GitHub-like style.
 - `/blob/<path>` displays a file
 - `/issues` lists issues from `bit hub`
 - `/relay` lists bithub nodes published to the relay
-- UI is built with `mizchi/luna/x/components` (minimal footprint)
+- UI is built with `mizchi/luna_components` (minimal footprint)
 - `--p2p` spawns a tunnel process and prints the public URL to stdout
 - `--p2p-cmd` or `BITHUB_P2P_CMD` overrides the tunnel command (`{url}` / `{port}` are expanded)
 - `--relay` queries the relay's `GET /api/v1/poll` and lists entries with `kind=bithub.node`
@@ -91,4 +91,4 @@ bit core	/Users/mz/ghq/github.com/bit-vcs/bit
 
 ## Cloudflare Entrypoint
 
-`src/cmd/main/main.mbt` exports `fetch(request, env, exec_ctx)` and delegates to `@mars.Server::to_handler_with_env`. Page rendering lives in `src/adapters/mars_http/server.mbt`, using `@sol.render_page` + `mizchi/luna/x/components` for SSR.
+`src/cmd/main/main.mbt` exports `fetch(request, env, exec_ctx)` and delegates to `@mars.Server::to_handler_with_env`. Page rendering lives in `src/adapters/mars_http/server.mbt`, using `@sol.render_page` + `mizchi/luna_components` for SSR.

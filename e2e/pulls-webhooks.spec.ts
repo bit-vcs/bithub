@@ -191,6 +191,6 @@ test.describe('webhook log', () => {
 // ---------------------------------------------------------------------------
 test('nav includes pulls link', async ({ page }) => {
   await page.goto('/');
-  const nav = page.getByRole('navigation', { name: 'primary navigation' });
+  const nav = page.getByRole('navigation', { name: 'navigation' });
   await expect(nav.getByRole('link', { name: 'pulls' })).toBeVisible();
 });

@@ -30,7 +30,11 @@ extern "js" fn r2_get(bucket_name : String, key : String) -> String? =
   #| })()
 
 ///|
-extern "js" fn r2_put(bucket_name : String, key : String, value : String) -> Unit =
+extern "js" fn r2_put(
+  bucket_name : String,
+  key : String,
+  value : String,
+) -> Unit =
   #| (() => {
   #|   return (bucket_name, key, value) => {
   #|     if (!globalThis.__r2_cache) globalThis.__r2_cache = {};
@@ -42,7 +46,10 @@ extern "js" fn r2_put(bucket_name : String, key : String, value : String) -> Uni
   #| })()
 
 ///|
-extern "js" fn r2_list_ffi(bucket_name : String, prefix : String) -> FixedArray[String] =
+extern "js" fn r2_list_ffi(
+  bucket_name : String,
+  prefix : String,
+) -> FixedArray[String] =
   #| (() => {
   #|   return (bucket_name, prefix) => {
   #|     const cache = globalThis.__r2_cache || {};
@@ -64,6 +71,7 @@ extern "js" fn r2_list_ffi(bucket_name : String, prefix : String) -> FixedArray[
   #|   };
   #| })()
 
+///|
 fn r2_list(bucket_name : String, prefix : String) -> Array[String] {
   Array::from_fixed_array(r2_list_ffi(bucket_name, prefix))
 }
@@ -78,7 +86,7 @@ extern "js" fn r2_has(bucket_name : String, key : String) -> Bool =
   #| })()
 
 ///|
-pub impl Storage for R2Storage with get(self, key) {
+pub impl Storage for R2Storage with fn get(self, key) {
   match r2_get(self.bucket_name, key) {
     Some(text) => Some(@utf8.encode(text))
     None => None
@@ -86,18 +94,21 @@ pub impl Storage for R2Storage with get(self, key) {
 }
 
 ///|
-pub impl Storage for R2Storage with set_string(self, key, value) {
+pub impl Storage for R2Storage with fn set_string(self, key, value) {
   r2_put(self.bucket_name, key, value)
 }
 
 ///|
-pub impl Storage for R2Storage with list(self, prefix) {
+pub impl Storage for R2Storage with fn list(self, prefix) {
   r2_list(self.bucket_name, prefix)
 }
 
 ///|
-pub impl Storage for R2Storage with has(self, key) {
+pub impl Storage for R2Storage with fn has(self, key) {
   r2_has(self.bucket_name, key)
 }
 
 ///|
+
+///|
+pub extend R2Storage with Storage::{get, set_string, list, has}

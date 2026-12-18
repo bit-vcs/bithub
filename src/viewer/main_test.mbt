@@ -1,6 +1,6 @@
 ///|
 test "parse_cli_options defaults" {
-  let options = parse_cli_options(["node", "bithub"])
+  let options = @viewer.parse_cli_options(["node", "bithub"])
   assert_eq(options.repo, ".")
   assert_eq(options.port, 8787)
   assert_false(options.enable_p2p)
@@ -12,7 +12,7 @@ test "parse_cli_options defaults" {
 
 ///|
 test "parse_cli_options parses positional repo and port with --p2p" {
-  let options = parse_cli_options([
+  let options = @viewer.parse_cli_options([
     "node", "bithub", "/tmp/repo", "9000", "--p2p",
   ])
   assert_eq(options.repo, "/tmp/repo")
@@ -22,7 +22,7 @@ test "parse_cli_options parses positional repo and port with --p2p" {
 
 ///|
 test "parse_cli_options supports --p2p-cmd in separate token" {
-  let options = parse_cli_options([
+  let options = @viewer.parse_cli_options([
     "node", "bithub", "--p2p", "--p2p-cmd", "cloudflared tunnel --url {url}", ".",
     "9876",
   ])
@@ -37,7 +37,7 @@ test "parse_cli_options supports --p2p-cmd in separate token" {
 
 ///|
 test "parse_cli_options supports --p2p-cmd=..." {
-  let options = parse_cli_options([
+  let options = @viewer.parse_cli_options([
     "node", "bithub", "--p2p-cmd=npx --yes localtunnel --port {port}",
   ])
   assert_true(options.enable_p2p)
@@ -49,12 +49,12 @@ test "parse_cli_options supports --p2p-cmd=..." {
 
 ///|
 test "parse_cli_options supports --catalog and --catalog=..." {
-  let options_a = parse_cli_options([
+  let options_a = @viewer.parse_cli_options([
     "node", "bithub", "--catalog", "./repos.catalog", "9010",
   ])
   assert_eq(options_a.catalog_path, Some("./repos.catalog"))
 
-  let options_b = parse_cli_options([
+  let options_b = @viewer.parse_cli_options([
     "node", "bithub", "--catalog=./repos.catalog",
   ])
   assert_eq(options_b.catalog_path, Some("./repos.catalog"))
@@ -67,7 +67,7 @@ test "parse_catalog_text supports path only and name+path lines" {
     #|/tmp/repo-a
     #|repo b	./repo-b
     #|
-  let parsed = parse_catalog_text(text)
+  let parsed = @viewer.parse_catalog_text(text)
   assert_eq(parsed.length(), 2)
   assert_eq(parsed[0].0, "repo-a")
   assert_eq(parsed[0].1, "/tmp/repo-a")
@@ -77,7 +77,7 @@ test "parse_catalog_text supports path only and name+path lines" {
 
 ///|
 test "render_p2p_command replaces placeholders" {
-  let rendered = render_p2p_command(
+  let rendered = @viewer.render_p2p_command(
     "cloudflared tunnel --url {url} --name p-{port}", "http://127.0.0.1:8787", 8787,
   )
   assert_eq(
@@ -87,13 +87,15 @@ test "render_p2p_command replaces placeholders" {
 
 ///|
 test "extract_first_http_url finds first public url" {
-  let url = extract_first_http_url("your url is: https://abc123.loca.lt\n")
+  let url = @viewer.extract_first_http_url(
+    "your url is: https://abc123.loca.lt\n",
+  )
   assert_eq(url, Some("https://abc123.loca.lt"))
 }
 
 ///|
 test "extract_first_http_url returns none without url" {
-  assert_eq(extract_first_http_url("local only"), None)
+  assert_eq(@viewer.extract_first_http_url("local only"), None)
 }
 
 ///|
@@ -102,19 +104,14 @@ extern "js" fn has_sol_reschedule_symbol() -> Bool =
 
 ///|
 test "ensure_sol_reschedule_symbol installs global function" {
-  ensure_sol_reschedule_symbol()
+  @viewer.ensure_sol_reschedule_symbol()
   assert_true(has_sol_reschedule_symbol())
 }
 
 ///|
 test "parse_cli_options supports relay flags" {
-  let options = parse_cli_options([
-    "node",
-    "bithub",
-    ".",
-    "--relay",
-    "relay+http://127.0.0.1:19090",
-    "--relay-sender",
+  let options = @viewer.parse_cli_options([
+    "node", "bithub", ".", "--relay", "relay+http://127.0.0.1:19090", "--relay-sender",
     "node-a",
   ])
   assert_eq(options.relay_url, Some("relay+http://127.0.0.1:19090"))
@@ -162,7 +159,7 @@ test "parse_relay_nodes_from_poll extracts and deduplicates bithub nodes" {
     #|    }
     #|  ]
     #|}
-  let peers = parse_relay_nodes_from_poll(poll_text)
+  let peers = @viewer.parse_relay_nodes_from_poll(poll_text)
   assert_eq(peers.length(), 2)
   assert_eq(peers[0].sender, "node-a")
   assert_eq(peers[0].url, "https://node-a-new.example.com")
@@ -186,6 +183,6 @@ test "parse_relay_nodes_from_poll ignores invalid urls" {
     #|    }
     #|  ]
     #|}
-  let peers = parse_relay_nodes_from_poll(poll_text)
+  let peers = @viewer.parse_relay_nodes_from_poll(poll_text)
   assert_eq(peers.length(), 0)
 }

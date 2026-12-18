@@ -1,16 +1,16 @@
 ///|
 struct BenchResult {
   name : String
-  iterations : Int
-  min_ms : Int
-  max_ms : Int
-  avg_ms : Int
-  total_ms : Int
+  iterations : Int32
+  min_ms : Int32
+  max_ms : Int32
+  avg_ms : Int32
+  total_ms : Int32
 }
 
 ///|
-fn parse_iterations(raw : String) -> Int {
-  let parsed = @strconv.parse_int(raw) catch { _ => 20 }
+fn parse_iterations(raw : String) -> Int32 {
+  let parsed = @string.parse_int(raw) catch { _ => 20 }
   if parsed > 0 {
     parsed
   } else {
@@ -19,7 +19,7 @@ fn parse_iterations(raw : String) -> Int {
 }
 
 ///|
-fn parse_bench_args() -> (String, Int) {
+fn parse_bench_args() -> (String, Int32) {
   let argv = @nprocess.argv()
   let repo = if argv.length() > 2 { argv[2] } else { "." }
   let iterations = if argv.length() > 3 {
@@ -31,7 +31,11 @@ fn parse_bench_args() -> (String, Int) {
 }
 
 ///|
-fn run_bench(name : String, iterations : Int, task : () -> Unit) -> BenchResult {
+fn run_bench(
+  name : String,
+  iterations : Int32,
+  task : () -> Unit,
+) -> BenchResult {
   let mut min_ms = 0
   let mut max_ms = 0
   let mut total_ms = 0
@@ -52,7 +56,7 @@ fn run_bench(name : String, iterations : Int, task : () -> Unit) -> BenchResult 
     }
     total_ms += elapsed
   }
-  { name, iterations, min_ms, max_ms, avg_ms: total_ms / iterations, total_ms }
+  { name, iterations, min_ms, max_ms, avg_ms: total_ms / iterations, total_ms, }
 }
 
 ///|
@@ -70,16 +74,16 @@ fn main {
   println("iterations: \{iterations}")
 
   let repo_state_new = run_bench("RepoState::new", iterations, fn() {
-    ignore(@bithub.RepoState::new(repo))
+    ignore(@viewer.RepoState::new(repo))
   })
   let scan_files = run_bench("scan_repo_files", iterations, fn() {
-    ignore(@bithub.scan_repo_files(repo, 240))
+    ignore(@viewer.scan_repo_files(repo, 240))
   })
   let load_issues = run_bench("load_repo_issues", iterations, fn() {
-    ignore(@bithub.load_repo_issues(repo, 120))
+    ignore(@viewer.load_repo_issues(repo, 120))
   })
 
-  let state = @bithub.RepoState::new(repo)
+  let state = @viewer.RepoState::new(repo)
   let render_root = run_bench("RepoState::render_root", iterations, fn() {
     ignore(state.render_root())
   })

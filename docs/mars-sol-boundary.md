@@ -11,7 +11,7 @@
   - No `mars` / `sol` / `luna` dependencies
 - `adapters/mars_http`:
   - Connects `core` to `mars.Server`
-  - HTML rendered via `sol.render_page` + `luna/x/components` SSR
+  - HTML rendered via `sol.render_page` + `luna_components` SSR
 - `cmd/main`:
   - Only exports the Cloudflare `fetch` entrypoint
   - Delegates to `@mars.Server::to_handler_with_env`
