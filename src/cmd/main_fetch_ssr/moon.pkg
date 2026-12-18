@@ -1,16 +1,17 @@
 import {
   "bit-vcs/bithub/cmd/main" @main_cmd,
-  "mizchi/mars" @mars,
-  "mizchi/js/node/process" @nprocess,
-  "moonbitlang/async/js_async" @js_async,
-  "moonbitlang/core/strconv" @strconv,
+  "mizchi/mars",
+  "mizchi/js_node/process" @nprocess,
+  "moonbitlang/core/async/js_async",
+  "moonbitlang/core/string",
 }
 
+supported_targets = "js"
+
+pkgtype(kind: "executable")
+
 options(
-  "supported-targets": "js",
-  is_main: true,
+  "allow-experimental-packages": [ "moonbitlang/core/async/js_async" ],
   link: { "js": { "format": "cjs" } },
-  targets: {
-    "main.mbt": [ "js" ],
-  },
+  targets: { "main.mbt": [ "js" ] },
 )

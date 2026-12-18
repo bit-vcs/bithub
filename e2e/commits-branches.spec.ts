@@ -194,15 +194,17 @@ test.describe('blame view', () => {
 test.describe('navigation', () => {
   test('nav bar has commits and branches links', async ({ page }) => {
     await page.goto('/');
-    const nav = page.getByRole('navigation', { name: 'primary navigation' });
+    const nav = page.getByRole('navigation', { name: 'navigation' });
     await expect(nav.getByRole('link', { name: 'commits' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'branches' })).toBeVisible();
   });
 
-  test('home page has commits and branches in feature list', async ({ page }) => {
+  test('nav commits and branches links open their pages', async ({ page }) => {
     await page.goto('/');
-    const main = page.getByRole('main');
-    await expect(main.getByRole('link', { name: 'commits' })).toBeVisible();
-    await expect(main.getByRole('link', { name: 'branches' })).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'navigation' });
+    await nav.getByRole('link', { name: 'commits' }).click();
+    await expect(page).toHaveURL(/\/commits$/);
+    await nav.getByRole('link', { name: 'branches' }).click();
+    await expect(page).toHaveURL(/\/branches$/);
   });
 });

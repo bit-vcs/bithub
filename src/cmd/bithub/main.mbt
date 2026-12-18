@@ -1,6 +1,6 @@
 ///|
-fn parse_port(raw : String) -> Int {
-  let parsed = @strconv.parse_int(raw) catch { _ => 8787 }
+fn parse_port(raw : String) -> Int32 {
+  let parsed = @string.parse_int(raw) catch { _ => 8787 }
   if parsed > 0 {
     parsed
   } else {
@@ -11,7 +11,7 @@ fn parse_port(raw : String) -> Int {
 ///|
 pub struct CliOptions {
   repo : String
-  port : Int
+  port : Int32
   enable_p2p : Bool
   p2p_command_template : String?
   catalog_path : String?
@@ -150,7 +150,7 @@ fn parse_args() -> CliOptions {
 pub fn render_p2p_command(
   template : String,
   local_url : String,
-  port : Int,
+  port : Int32,
 ) -> String {
   template
   .replace(old="{url}", new=local_url)
@@ -158,7 +158,7 @@ pub fn render_p2p_command(
 }
 
 ///|
-fn min_opt_int(a : Int?, b : Int?) -> Int? {
+fn min_opt_int(a : Int32?, b : Int32?) -> Int32? {
   match (a, b) {
     (Some(x), Some(y)) => Some(if x < y { x } else { y })
     (Some(x), None) => Some(x)
@@ -210,7 +210,7 @@ fn trim_trailing_slashes(path : String) -> String {
 
 ///|
 fn derive_catalog_name(path : String) -> String {
-  let normalized = trim_trailing_slashes(path.trim(chars=" \n\r\t").to_string())
+  let normalized = trim_trailing_slashes(path.trim(chars=" \n\r\t").to_owned())
   if normalized == "." {
     return "."
   }
@@ -223,7 +223,7 @@ fn derive_catalog_name(path : String) -> String {
 
 ///|
 fn parse_catalog_line(line : String) -> (String, String)? {
-  let normalized = line.trim(chars=" \n\r\t").to_string()
+  let normalized = line.trim(chars=" \n\r\t").to_owned()
   if normalized.length() == 0 || normalized.has_prefix("#") {
     return None
   }
@@ -235,11 +235,11 @@ fn parse_catalog_line(line : String) -> (String, String)? {
         start=i + 1,
         end=normalized.length(),
       )
-      let path = raw_path.trim(chars=" \n\r\t").to_string()
+      let path = raw_path.trim(chars=" \n\r\t").to_owned()
       if path.length() == 0 {
         return None
       }
-      let name = raw_name.trim(chars=" \n\r\t").to_string()
+      let name = raw_name.trim(chars=" \n\r\t").to_owned()
       if name.length() == 0 {
         Some((derive_catalog_name(path), path))
       } else {
@@ -257,7 +257,7 @@ fn parse_catalog_line(line : String) -> (String, String)? {
 pub fn parse_catalog_text(text : String) -> Array[(String, String)] {
   let entries : Array[(String, String)] = []
   for line_view in text.split("\n") {
-    let line = line_view.to_string()
+    let line = line_view.to_owned()
     match parse_catalog_line(line) {
       Some(entry) => entries.push(entry)
       None => ()
@@ -299,7 +299,7 @@ fn load_catalog_repos(catalog_path : String) -> Array[CatalogRepo] {
     let name = parsed[i].0
     let resolved_root = resolve_catalog_repo_path(catalog_path, parsed[i].1)
     let state = RepoState::new(resolved_root, route_base="/repo/" + id)
-    repos.push({ id, name, root: resolved_root, state })
+    repos.push({ id, name, root: resolved_root, state, })
   }
   repos
 }
@@ -321,7 +321,7 @@ pub struct RelayPeer {
 
 ///|
 fn parse_relay_base_url(raw : String) -> String? {
-  let trimmed = trim_trailing_slashes(raw.trim(chars=" \n\r\t").to_string())
+  let trimmed = trim_trailing_slashes(raw.trim(chars=" \n\r\t").to_owned())
   if trimmed.length() == 0 {
     return None
   }
@@ -333,7 +333,11 @@ fn parse_relay_base_url(raw : String) -> String? {
     )
   }
   if trimmed.has_prefix("relay://") {
-    let suffix = String::unsafe_substring(trimmed, start=8, end=trimmed.length())
+    let suffix = String::unsafe_substring(
+      trimmed,
+      start=8,
+      end=trimmed.length(),
+    )
     return Some(trim_trailing_slashes("http://" + suffix))
   }
   if trimmed.has_prefix("http://") || trimmed.has_prefix("https://") {
@@ -359,8 +363,8 @@ fn is_sender_safe_char(c : Char) -> Bool {
 
 ///|
 fn normalize_relay_sender(raw : String) -> String {
-  let trimmed = raw.trim(chars=" \n\r\t").to_string()
-  let out = StringBuilder::new()
+  let trimmed = raw.trim(chars=" \n\r\t").to_owned()
+  let out = StringBuilder::StringBuilder()
   for c in trimmed {
     if is_sender_safe_char(c) {
       out.write_char(c)
@@ -396,7 +400,7 @@ fn resolve_relay_sender(options : CliOptions) -> String {
 fn resolve_relay_auth_token() -> String? {
   match @nprocess.env().get("BIT_RELAY_AUTH_TOKEN") {
     Some(token) => {
-      let normalized = token.trim(chars=" \n\r\t").to_string()
+      let normalized = token.trim(chars=" \n\r\t").to_owned()
       if normalized.length() == 0 {
         None
       } else {
@@ -412,12 +416,13 @@ fn resolve_relay_options(options : CliOptions) -> RelayOptions? {
   match options.relay_url {
     Some(raw_url) =>
       match parse_relay_base_url(raw_url) {
-        Some(base_url) => Some({
-          base_url,
-          room: "main",
-          sender: resolve_relay_sender(options),
-          auth_token: resolve_relay_auth_token(),
-        })
+        Some(base_url) =>
+          Some({
+            base_url,
+            room: "main",
+            sender: resolve_relay_sender(options),
+            auth_token: resolve_relay_auth_token(),
+          })
         None => None
       }
     None => None
@@ -456,7 +461,7 @@ fn relay_payload_url(payload : Map[String, Json]) -> String {
 ///|
 fn relay_payload_name(payload : Map[String, Json], sender : String) -> String {
   let raw = json_get_string(payload, "name", "")
-  if raw.trim(chars=" \n\r\t").to_string().length() == 0 {
+  if raw.trim(chars=" \n\r\t").to_owned().length() == 0 {
     sender
   } else {
     raw
@@ -465,22 +470,20 @@ fn relay_payload_name(payload : Map[String, Json], sender : String) -> String {
 
 ///|
 fn is_bithub_presence_kind(kind : String) -> Bool {
-  kind == "bithub.node" ||
-  kind == "bithub.viewer" ||
-  kind == "bithub.peer"
+  kind == "bithub.node" || kind == "bithub.viewer" || kind == "bithub.peer"
 }
 
 ///|
 pub fn parse_relay_nodes_from_poll(text : String) -> Array[RelayPeer] {
   let parsed = @json.parse(text) catch { _ => return [] }
   guard parsed is Json::Object(root) else { return [] }
-  let latest : Map[String, RelayPeer] = {}
+  let latest : Map[String, RelayPeer] = Map([])
   match root.get("envelopes") {
     Some(Json::Array(items)) =>
       for item in items {
         guard item is Json::Object(envelope) else { continue }
         let raw_sender = json_get_string(envelope, "sender", "")
-        if raw_sender.trim(chars=" \n\r\t").to_string().length() == 0 {
+        if raw_sender.trim(chars=" \n\r\t").to_owned().length() == 0 {
           continue
         }
         let sender = normalize_relay_sender(raw_sender)
@@ -488,15 +491,15 @@ pub fn parse_relay_nodes_from_poll(text : String) -> Array[RelayPeer] {
           continue
         }
         let kind = relay_payload_kind(payload)
-        if not(is_bithub_presence_kind(kind)) {
+        if !is_bithub_presence_kind(kind) {
           continue
         }
         let url = relay_payload_url(payload)
-        if not(is_http_url(url)) {
+        if !is_http_url(url) {
           continue
         }
         let name = relay_payload_name(payload, sender)
-        latest[sender] = { sender, url, name }
+        latest[sender] = { sender, url, name, }
       }
     _ => ()
   }
@@ -514,7 +517,7 @@ extern "js" fn relay_fetch_poll_text_promise(
   base_url : String,
   room : String,
   auth_token : String?,
-  ) -> @js.Promise[String] =
+) -> @js.Promise[String] =
   #| (base_url, room, auth_token) => {
   #|   try {
   #|     const base = String(base_url || "").replace(/\/+$/, "");
@@ -680,7 +683,7 @@ fn announce_relay_presence(
   viewer_url : String,
   name : String,
 ) -> Unit {
-  if not(is_http_url(viewer_url)) {
+  if !is_http_url(viewer_url) {
     return
   }
   relay_publish_presence_async(
@@ -699,8 +702,7 @@ async fn fetch_relay_peers(relay : RelayOptions) -> Array[RelayPeer] {
     relay.base_url,
     relay.room,
     relay.auth_token,
-  )
-  .wait() catch {
+  ).wait() catch {
     msg => {
       println("bithub relay poll error: \{msg}")
       return []
@@ -740,7 +742,7 @@ fn start_p2p_tunnel(
   host : String,
   on_public_url : (String) -> Unit,
 ) -> @nchild.ChildProcess? {
-  if not(options.enable_p2p) {
+  if !options.enable_p2p {
     return None
   }
   let local_url = "http://\{host}:\{options.port}"
@@ -818,7 +820,7 @@ fn route_repo_response(state : RepoState, raw_url : String) -> PageResponse {
 
 ///|
 fn parse_catalog_repo_route(raw_url : String) -> (String, String)? {
-  if not(raw_url.has_prefix("/repo/")) {
+  if !raw_url.has_prefix("/repo/") {
     return None
   }
   let rest = String::unsafe_substring(raw_url, start=6, end=raw_url.length())
@@ -875,9 +877,9 @@ fn find_catalog_repo(
 fn render_catalog_html(
   repos : Array[CatalogRepo],
   title : String,
-  message? : String = "",
+  message~ : String = "",
 ) -> String {
-  let list = StringBuilder::new()
+  let list = StringBuilder::StringBuilder()
   if repos.length() == 0 {
     list.write_string("<p>No repositories in catalog.</p>")
   } else {
@@ -896,7 +898,7 @@ fn render_catalog_html(
     list.write_string("</ul>")
   }
 
-  let body = StringBuilder::new()
+  let body = StringBuilder::StringBuilder()
   body.write_string("<!doctype html><html><head><meta charset=\"utf-8\">")
   body.write_string("<title>bithub catalog</title>")
   body.write_string(
@@ -918,7 +920,7 @@ fn route_catalog_response(
   raw_url : String,
 ) -> PageResponse {
   if raw_url == "/" || raw_url.has_prefix("/?") || raw_url.has_prefix("/#") {
-    return { status: 200, html: render_catalog_html(repos, "bithub catalog") }
+    return { status: 200, html: render_catalog_html(repos, "bithub catalog"), }
   }
   match parse_catalog_repo_route(raw_url) {
     Some((repo_id, repo_raw_url)) =>
@@ -947,7 +949,7 @@ fn route_catalog_response(
 }
 
 ///|
-fn relay_find_char(s : String, target : Char) -> Int {
+fn relay_find_char(s : String, target : Char) -> Int32 {
   let mut idx = 0
   for c in s {
     if c == target {
@@ -986,9 +988,9 @@ fn has_relay_route_prefix(raw_url : String) -> Bool {
 fn render_relay_catalog_html(
   relay : RelayOptions,
   peers : Array[RelayPeer],
-  message? : String = "",
+  message~ : String = "",
 ) -> String {
-  let list = StringBuilder::new()
+  let list = StringBuilder::StringBuilder()
   if peers.length() == 0 {
     list.write_string("<p>No relay nodes published yet.</p>")
   } else {
@@ -1011,7 +1013,7 @@ fn render_relay_catalog_html(
     list.write_string("</ul>")
   }
 
-  let body = StringBuilder::new()
+  let body = StringBuilder::StringBuilder()
   body.write_string("<!doctype html><html><head><meta charset=\"utf-8\">")
   body.write_string("<title>bithub relay</title>")
   body.write_string(
@@ -1040,10 +1042,7 @@ async fn route_relay_response(
   let plain = relay_strip_query_and_hash(raw_url)
   let peers = fetch_relay_peers(relay)
   if plain == "/relay" || plain == "/relay/" {
-    return {
-      status: 200,
-      html: render_relay_catalog_html(relay, peers),
-    }
+    return { status: 200, html: render_relay_catalog_html(relay, peers), }
   }
   {
     status: 404,
@@ -1125,16 +1124,12 @@ fn main {
     Some(relay) => announce_relay_presence(relay, local_url, announce_name)
     None => ()
   }
-  let _p2p_tunnel = start_p2p_tunnel(
-    options,
-    host,
-    fn(public_url) {
-      match relay_options {
-        Some(relay) => announce_relay_presence(relay, public_url, announce_name)
-        None => ()
-      }
-    },
-  )
+  let _p2p_tunnel = start_p2p_tunnel(options, host, fn(public_url) {
+    match relay_options {
+      Some(relay) => announce_relay_presence(relay, public_url, announce_name)
+      None => ()
+    }
+  })
   ensure_sol_reschedule_symbol()
   @sol.run(
     fn(app) {

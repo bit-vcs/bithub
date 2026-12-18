@@ -1,6 +1,6 @@
 ///|
 test "mars_route_specs contains API routes" {
-  let routes = mars_route_specs()
+  let routes = @core.mars_route_specs()
   assert_true(routes.length() > 10)
   inspect(routes[0].http_method, content="GET")
   inspect(routes[0].path, content="/")
@@ -24,22 +24,20 @@ test "mars_route_specs contains API routes" {
     post_routes.filter(fn(r) { r.path == "/api/webhook/relay" }).length() == 1,
   )
   assert_true(
-    post_routes
-    .filter(fn(r) { r.path == "/api/actions/runs/status" })
-    .length() ==
+    post_routes.filter(fn(r) { r.path == "/api/actions/runs/status" }).length() ==
     1,
   )
 }
 
 ///|
 test "texts are stable for adapter boundary" {
-  inspect(home_text(), content="bithub: mars-first bootstrap")
-  inspect(healthz_text(), content="ok")
+  inspect(@core.home_text(), content="bithub: mars-first bootstrap")
+  inspect(@core.healthz_text(), content="ok")
 }
 
 ///|
 test "ApiState exposes README markdown text" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let markdown = api.readme_markdown()
   assert_true(markdown.contains("# bithub"))
   assert_true(markdown.contains("minimal self-browsing API"))
@@ -47,10 +45,14 @@ test "ApiState exposes README markdown text" {
 
 ///|
 test "ApiState lists filer entries as data" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let root = api.list_entries("")
-  assert_true(root.any(fn(entry) { entry.name == "README.md" && not(entry.is_dir) }))
-  assert_true(root.any(fn(entry) { entry.name == "moon.mod.json" && not(entry.is_dir) }))
+  assert_true(
+    root.any(fn(entry) { entry.name == "README.md" && !entry.is_dir }),
+  )
+  assert_true(
+    root.any(fn(entry) { entry.name == "moon.mod.json" && !entry.is_dir }),
+  )
   assert_true(root.any(fn(entry) { entry.name == "src" && entry.is_dir }))
 
   let core = api.list_entries("src/core")
@@ -58,14 +60,14 @@ test "ApiState lists filer entries as data" {
     core.any(fn(entry) {
       entry.name == "api_state.mbt" &&
       entry.path == "src/core/api_state.mbt" &&
-      not(entry.is_dir)
+      !entry.is_dir
     }),
   )
 }
 
 ///|
 test "ApiState lookup_file returns content with status" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let found = api.lookup_file("src/core/api_state.mbt")
   inspect(found.status, content="200")
   assert_eq(found.path, "src/core/api_state.mbt")
@@ -88,7 +90,7 @@ test "ApiState lookup_file returns content with status" {
 
 ///|
 test "ApiState lists workflows from seed data" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let workflows = api.list_workflows()
   inspect(workflows.length(), content="2")
   let ci = workflows[0]
@@ -104,35 +106,47 @@ test "ApiState lists workflows from seed data" {
 
 ///|
 test "ApiState workflow_detail returns job and step info" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let detail = api.workflow_detail("ci.yml").unwrap()
   inspect(detail.name, content="CI")
   inspect(detail.jobs.length(), content="2")
   let build = detail.jobs[0]
   inspect(build.id, content="build")
   inspect(build.step_count, content="4")
-  inspect(build.steps[0].uses, content="Some(\"actions/checkout@v4\")")
+  @debug.debug_inspect(
+    build.steps[0].uses,
+    content=(
+      #|Some("actions/checkout@v4")
+    ),
+  )
   inspect(build.steps[1].name, content="Install dependencies")
 }
 
 ///|
 test "ApiState workflow_detail returns None for missing file" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   assert_true(api.workflow_detail("nonexistent.yml") is None)
 }
 
 ///|
 test "extract_branch_from_relay_ref extracts branch name" {
-  inspect(
-    extract_branch_from_relay_ref("refs/relay/incoming/main"),
-    content="Some(\"main\")",
+  @debug.debug_inspect(
+    @core.extract_branch_from_relay_ref("refs/relay/incoming/main"),
+    content=(
+      #|Some("main")
+    ),
   )
-  inspect(
-    extract_branch_from_relay_ref("refs/relay/incoming/feature/foo"),
-    content="Some(\"feature/foo\")",
+  @debug.debug_inspect(
+    @core.extract_branch_from_relay_ref("refs/relay/incoming/feature/foo"),
+    content=(
+      #|Some("feature/foo")
+    ),
   )
-  inspect(extract_branch_from_relay_ref("refs/heads/main"), content="None")
-  inspect(extract_branch_from_relay_ref(""), content="None")
+  @debug.debug_inspect(
+    @core.extract_branch_from_relay_ref("refs/heads/main"),
+    content="None",
+  )
+  @debug.debug_inspect(@core.extract_branch_from_relay_ref(""), content="None")
 }
 
 ///|
@@ -142,22 +156,22 @@ fn make_relay_webhook(
   event_type~ : String = "relay.incoming_ref",
   source~ : String = "deno:127.0.0.1:8788",
 ) -> Json {
-  let obj : Map[String, Json] = {}
-  obj.set("event_type", event_type.to_json())
-  obj.set("event_id", event_id.to_json())
-  obj.set("occurred_at", (1700000000).to_json())
-  obj.set("ref", relay_ref.to_json())
-  obj.set("source", source.to_json())
-  obj.set("room", "main".to_json())
-  obj.set("target", "session:abc123".to_json())
-  obj.to_json()
+  let obj : Map[String, Json] = Map([])
+  obj.set("event_type", Json(event_type))
+  obj.set("event_id", Json(event_id))
+  obj.set("occurred_at", Json(1700000000))
+  obj.set("ref", Json(relay_ref))
+  obj.set("source", Json(source))
+  obj.set("room", Json("main"))
+  obj.set("target", Json("session:abc123"))
+  Json(obj)
 }
 
 ///|
 fn find_job(
-  detail : CiRunDetail,
+  detail : @core.CiRunDetail,
   job_id : String,
-) -> CiJobRunDetail? {
+) -> @core.CiJobRunDetail? {
   for jd in detail.jobs {
     if jd.job.job_id == job_id {
       return Some(jd)
@@ -168,7 +182,7 @@ fn find_job(
 
 ///|
 test "process_relay_webhook matches ci.yml and creates job/step entries" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let json = make_relay_webhook("evt-001", "refs/relay/incoming/main")
   let runs = api.process_relay_webhook(json)
   inspect(runs.length(), content="1")
@@ -194,7 +208,7 @@ test "process_relay_webhook matches ci.yml and creates job/step entries" {
 
 ///|
 test "process_relay_webhook ignores invalid event types" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let json = make_relay_webhook(
     "evt-002",
     "refs/relay/incoming/main",
@@ -206,7 +220,7 @@ test "process_relay_webhook ignores invalid event types" {
 
 ///|
 test "list_ci_runs returns saved runs" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let json = make_relay_webhook("evt-010", "refs/relay/incoming/main")
   let _ = api.process_relay_webhook(json)
   let runs = api.list_ci_runs()
@@ -217,18 +231,18 @@ test "list_ci_runs returns saved runs" {
 
 ///|
 test "get_ci_run retrieves a specific run" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let json = make_relay_webhook("evt-020", "refs/relay/incoming/main")
   let _ = api.process_relay_webhook(json)
   let run = api.get_ci_run("evt-020")
-  assert_true(not(run is None))
+  assert_true(!(run is None))
   inspect(run.unwrap().workflow_name, content="CI")
   assert_true(api.get_ci_run("nonexistent") is None)
 }
 
 ///|
 test "update_step_status propagates to job and run" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let json = make_relay_webhook("evt-030", "refs/relay/incoming/main")
   let _ = api.process_relay_webhook(json)
   // Mark first step of build as running
@@ -258,7 +272,7 @@ test "update_step_status propagates to job and run" {
 
 ///|
 test "update_step_status failure propagates" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   let json = make_relay_webhook("evt-040", "refs/relay/incoming/main")
   let _ = api.process_relay_webhook(json)
   let _ = api.update_step_status("evt-040", "build", 0, "success", "100")
@@ -269,22 +283,22 @@ test "update_step_status failure propagates" {
 
 ///|
 test "get_ci_run_detail returns None for missing run" {
-  let api = ApiState::new()
+  let api = @core.ApiState::new()
   assert_true(api.get_ci_run_detail("nonexistent") is None)
 }
 
 // ---- Storage trait tests ----
 
 ///|
-fn test_storage() -> &Storage {
-  MapStorage::new()
+fn test_storage() -> &@core.Storage {
+  @core.MapStorage::new()
 }
 
 ///|
 test "MapStorage: get/set/has/list" {
   let s = test_storage()
   assert_true(s.get("foo") is None)
-  assert_true(not(s.has("foo")))
+  assert_true(!s.has("foo"))
   s.set_string("foo", "bar")
   assert_true(s.has("foo"))
   let bytes = s.get("foo").unwrap()
@@ -300,13 +314,28 @@ test "MapStorage: list returns child keys at one level" {
   s.set_string("z", "4")
   let children = s.list("a")
   children.sort_by(fn(a, b) { String::compare(a, b) })
-  inspect(children, content="[\"b\", \"x\"]")
+  @debug.debug_inspect(
+    children,
+    content=(
+      #|["b", "x"]
+    ),
+  )
   let grandchildren = s.list("a/b")
   grandchildren.sort_by(fn(a, b) { String::compare(a, b) })
-  inspect(grandchildren, content="[\"c\", \"d\"]")
+  @debug.debug_inspect(
+    grandchildren,
+    content=(
+      #|["c", "d"]
+    ),
+  )
   let root = s.list("")
   root.sort_by(fn(a, b) { String::compare(a, b) })
-  inspect(root, content="[\"a\", \"z\"]")
+  @debug.debug_inspect(
+    root,
+    content=(
+      #|["a", "z"]
+    ),
+  )
 }
 
 ///|
@@ -317,9 +346,9 @@ extern "js" fn rm_rf(path : String) -> Unit =
 test "FsStorage: get/set/has/list round-trip" {
   let dir = "/tmp/bithub-fs-test-unit"
   rm_rf(dir)
-  let s : &Storage = FsStorage::new(dir)
+  let s : &@core.Storage = @core.FsStorage::new(dir)
   assert_true(s.get("foo") is None)
-  assert_true(not(s.has("foo")))
+  assert_true(!s.has("foo"))
   s.set_string("foo", "bar")
   assert_true(s.has("foo"))
   let bytes = s.get("foo").unwrap()
@@ -328,21 +357,30 @@ test "FsStorage: get/set/has/list round-trip" {
   s.set_string("a/b/c", "nested")
   assert_true(s.has("a/b/c"))
   let children = s.list("a")
-  inspect(children, content="[\"b\"]")
+  @debug.debug_inspect(
+    children,
+    content=(
+      #|["b"]
+    ),
+  )
   let grandchildren = s.list("a/b")
-  inspect(grandchildren, content="[\"c\"]")
+  @debug.debug_inspect(
+    grandchildren,
+    content=(
+      #|["c"]
+    ),
+  )
 }
 
 ///|
 test "ApiState works with MapStorage backend" {
-  let s : &Storage = MapStorage::new()
+  let s : &@core.Storage = @core.MapStorage::new()
   s.set_string("README.md", "# test")
   s.set_string(
-    ".github/workflows/ci.yml",
-    "name: CI\non:\n  push:\n    branches:\n      - main\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Test\n        run: echo ok",
+    ".github/workflows/ci.yml", "name: CI\non:\n  push:\n    branches:\n      - main\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Test\n        run: echo ok",
   )
   s.set_string("auth/tokens/test-tok", "identity=tester\nrole=write")
-  let api = ApiState::with_storage(s)
+  let api = @core.ApiState::with_storage(s)
   inspect(api.readme_markdown(), content="# test")
   // Auth works
   let auth = api.authenticate(Some("Bearer test-tok"))

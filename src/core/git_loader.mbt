@@ -7,13 +7,9 @@ pub fn load_git_commits_into_storage(
   store : &Storage,
   fs : &@bit.RepoFileSystem,
   git_dir : String,
-  max_count~ : Int = 50,
+  max_count~ : Int32 = 50,
 ) -> Unit {
-  let entries = @bitlib.log_head(
-    fs,
-    git_dir,
-    max_count~,
-  ) catch {
+  let entries = @bitlib.log_head(fs, git_dir, max_count~) catch {
     _ => {
       println("load_git_commits: failed to read git log")
       return
@@ -98,14 +94,17 @@ pub fn write_file_and_commit(
   write_file_to_disk(full_path, content)
   let dir = parent_dir(full_path)
   git_exec(dir, "git add " + full_path)
-  let author_arg = if author.length() > 0 && not(author.contains("<")) {
+  let author_arg = if author.length() > 0 && !author.contains("<") {
     " --author=\"" + author + " <" + author + "@bithub>\""
   } else if author.length() > 0 {
     " --author=\"" + author + "\""
   } else {
     ""
   }
-  git_exec(dir, "git commit -m \"" + message + "\"" + author_arg + " --allow-empty")
+  git_exec(
+    dir,
+    "git commit -m \"" + message + "\"" + author_arg + " --allow-empty",
+  )
 }
 
 ///|
@@ -151,8 +150,7 @@ pub fn load_workflow_files(store : &Storage, root : String) -> Unit {
   for name in files {
     if name.has_suffix(".yml") || name.has_suffix(".yaml") {
       match read_file_string(wf_dir + "/" + name) {
-        Some(content) =>
-          store.set_string(".github/workflows/" + name, content)
+        Some(content) => store.set_string(".github/workflows/" + name, content)
         None => ()
       }
     }
@@ -170,7 +168,10 @@ pub fn load_git_tags_into_storage(
   for name in names {
     match read_file_string(tag_dir + "/" + name) {
       Some(sha_raw) => {
-        let sha = sha_raw.trim_start(chars=" \n\r\t").trim_end(chars=" \n\r\t").to_string()
+        let sha = sha_raw
+          .trim_start(chars=" \n\r\t")
+          .trim_end(chars=" \n\r\t")
+          .to_owned()
         store.set_string("git/tags/" + name, "sha=" + sha + "\nmessage=" + name)
       }
       None => ()
@@ -195,16 +196,16 @@ extern "js" fn read_file_string(path : String) -> String? =
 /// NodeFs: implements @bit.RepoFileSystem using Node.js fs module.
 /// Allows bitlib to read real git repositories from disk.
 pub struct NodeFs {
-  _dummy : Int
+  _dummy : Int32
 }
 
 ///|
 pub fn NodeFs::new() -> NodeFs {
-  { _dummy: 0 }
+  { _dummy: 0, }
 }
 
 ///|
-impl @bit.RepoFileSystem for NodeFs with read_file(_self, path) {
+impl @bit.RepoFileSystem for NodeFs with fn read_file(_self, path) {
   match node_read_file_safe(path) {
     Some(bytes) => bytes
     None => raise @bit.GitError::IoError("read_file failed: " + path)
@@ -212,19 +213,42 @@ impl @bit.RepoFileSystem for NodeFs with read_file(_self, path) {
 }
 
 ///|
-impl @bit.RepoFileSystem for NodeFs with readdir(_self, path) {
-  node_readdir_safe(path)
+impl @bit.RepoFileSystem for NodeFs with fn readdir(_self, path) {
+  Array::from_fixed_array(node_readdir_safe(path))
 }
 
 ///|
-impl @bit.RepoFileSystem for NodeFs with is_dir(_self, path) {
+impl @bit.RepoFileSystem for NodeFs with fn is_dir(_self, path) {
   node_is_dir(path)
 }
 
 ///|
-impl @bit.RepoFileSystem for NodeFs with is_file(_self, path) {
+impl @bit.RepoFileSystem for NodeFs with fn is_file(_self, path) {
   node_is_file(path)
 }
+
+///|
+impl @bit.RepoFileSystem for NodeFs with fn mtime(_self, path) {
+  let parts = node_mtime_safe(path)
+  if parts.length() != 2 {
+    raise @bit.GitError::IoError("mtime failed: " + path)
+  }
+  (parts[0], parts[1])
+}
+
+///|
+/// Returns [seconds, nanoseconds] of the file's mtime, or [] on failure.
+extern "js" fn node_mtime_safe(path : String) -> FixedArray[Int32] =
+  #| (path) => {
+  #|   try {
+  #|     const fs = require("node:fs");
+  #|     const st = fs.statSync(path, { bigint: true });
+  #|     const ns = st.mtimeNs;
+  #|     return [Number(ns / 1000000000n) | 0, Number(ns % 1000000000n) | 0];
+  #|   } catch {
+  #|     return [];
+  #|   }
+  #| }
 
 ///|
 extern "js" fn node_read_file_safe(path : String) -> Bytes? =
@@ -239,7 +263,7 @@ extern "js" fn node_read_file_safe(path : String) -> Bytes? =
   #| }
 
 ///|
-extern "js" fn node_readdir_safe(path : String) -> Array[String] =
+extern "js" fn node_readdir_safe(path : String) -> FixedArray[String] =
   #| (path) => {
   #|   try {
   #|     const fs = require("node:fs");
@@ -268,7 +292,7 @@ extern "js" fn node_is_file(path : String) -> Bool =
   #| }
 
 ///|
-extern "js" fn scan_readdir(path : String) -> Array[String] =
+extern "js" fn scan_readdir(path : String) -> FixedArray[String] =
   #| (path) => {
   #|   try {
   #|     const fs = require("node:fs");
@@ -280,7 +304,7 @@ extern "js" fn scan_readdir(path : String) -> Array[String] =
 
 ///|
 /// Scan files in a directory recursively, skipping common non-source dirs.
-pub fn scan_files(root : String, limit~ : Int = 200) -> Array[String] {
+pub fn scan_files(root : String, limit~ : Int32 = 200) -> Array[String] {
   let files : Array[String] = []
   scan_files_recursive(root, "", files, limit)
   files
@@ -291,7 +315,7 @@ fn scan_files_recursive(
   root : String,
   prefix : String,
   files : Array[String],
-  limit : Int,
+  limit : Int32,
 ) -> Unit {
   if files.length() >= limit {
     return
@@ -326,8 +350,8 @@ fn scan_files_recursive(
 pub fn load_relay_issues_into_storage(
   store : &Storage,
   envelopes_json : String,
-) -> Int {
-  let parsed = try { @json.parse(envelopes_json) } catch { _ => return 0 }
+) -> Int32 {
+  let parsed = @json.parse(envelopes_json) catch { _ => return 0 }
   let top = match parsed {
     Object(obj) => obj
     _ => return 0

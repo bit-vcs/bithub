@@ -187,7 +187,7 @@ test.describe('navigation', () => {
   test('nav bar includes issues, activity, search', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation', {
-      name: 'primary navigation',
+      name: 'navigation',
     });
     await expect(nav.getByRole('link', { name: 'issues' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'activity' })).toBeVisible();

@@ -1,6 +1,6 @@
 ///|
-fn parse_port(raw : String) -> Int {
-  let parsed = @strconv.parse_int(raw) catch { _ => 4175 }
+fn parse_port(raw : String) -> Int32 {
+  let parsed = @string.parse_int(raw) catch { _ => 4175 }
   if parsed > 0 {
     parsed
   } else {
@@ -19,12 +19,10 @@ pub extern "js" fn ensure_sol_reschedule_symbol() -> Unit =
 
 ///|
 extern "js" fn start_node_worker_server(
-  fetch_handler : (
-    @mars.JsRequest,
-    @mars.JsEnv,
-    @mars.JsExecCtx,
-  ) -> @js_async.Promise[@mars.JsResponse],
-  port : Int,
+  fetch_handler : (@mars.JsRequest, @mars.JsEnv, @mars.JsExecCtx) -> @js_async.Promise[
+    @mars.JsResponse,
+  ],
+  port : Int32,
 ) -> Unit =
   #| (fetch_handler, port) => {
   #|   const http = require("node:http");
