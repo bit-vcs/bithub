@@ -18,6 +18,7 @@ import {
   "mizchi/sol@0.24.2",
   "mizchi/luna_components@0.24.2",
   "mizchi/x@0.8.1",
+  "Milky2018/moon_swash@0.2.0",
 }
 
 readme = "README.md"
