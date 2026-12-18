@@ -1,0 +1,31 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bit-vcs/bithub/adapters/ui_components"
+
+import {
+  "mizchi/luna/core",
+}
+
+// Values
+pub fn[E] banner(Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+pub fn[E] breadcrumb_from_path(String, Array[(String, String)], String) -> @core.Node[E, String]
+
+pub fn[E] contentinfo(Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+pub fn[E] link(String, Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+pub fn[E] main_content(Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+pub fn[E] nav(aria_label? : String, Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+pub fn[E] region(aria_label? : String, Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+pub fn[E] tree(id? : String, aria_label? : String, Array[@core.Node[E, String]]) -> @core.Node[E, String]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
