@@ -1,27 +1,6 @@
 import {
-  "mizchi/bit_core" @bit,
-  "mizchi/bit_lib" @bitlib,
-  "mizchi/bitx_hub" @hub,
-  "mizchi/js_core" @js,
-  "mizchi/js_node/child_process" @nchild,
-  "mizchi/js_node/fs" @nfs,
-  "mizchi/js_node/path" @npath,
-  "mizchi/js_node/process" @nprocess,
-  "mizchi/luna",
-  "mizchi/luna_components" @components,
-  "mizchi/mars",
-  "mizchi/markdown",
-  "mizchi/markdown/syntree_api" @mdsyntree,
-  "mizchi/sol",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
-  "moonbitlang/x/fs",
+  "bit-vcs/bithub/viewer",
 }
-
-import {
-  "moonbitlang/core/bench",
-  "moonbitlang/core/debug",
-} for "test"
 
 supported_targets = "js"
 
@@ -29,10 +8,4 @@ pkgtype(kind: "executable")
 
 options(
   link: { "js": { "format": "cjs" } },
-  targets: {
-    "bench_viewer_test.mbt": [ "js" ],
-    "main.mbt": [ "js" ],
-    "viewer.mbt": [ "js" ],
-    "viewer_test.mbt": [ "js" ],
-  },
 )

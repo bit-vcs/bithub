@@ -103,4 +103,4 @@ jobs:
         run: moon update
 
       - name: Run viewer benchmark (js)
-        run: moon bench -p bit-vcs/bithub/cmd/bithub --target js -f bench_viewer_test.mbt
+        run: moon bench -p bit-vcs/bithub/viewer --target js -f bench_viewer_test.mbt
