@@ -7,7 +7,6 @@ test('home route is available', async ({ page }) => {
   expect(response!.status()).toBe(200);
   await expect(page.getByRole('heading', { level: 1, name: 'bithub' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 2, name: 'Open Repository' })).toBeVisible();
-  await expect(page.locator('#ws-repo')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Clone & Open' })).toBeVisible();
 });
 

@@ -39,7 +39,7 @@ fn format_timestamp(raw : String) -> String {
   let time_of_day = remaining % secs_per_day
   let mut days = remaining / secs_per_day
   let hour = time_of_day / secs_per_hour
-  let minute = (time_of_day % secs_per_hour) / secs_per_min
+  let minute = time_of_day % secs_per_hour / secs_per_min
   // Calculate year/month/day from days since 1970-01-01
   let mut year = 1970L
   while true {
@@ -53,8 +53,22 @@ fn format_timestamp(raw : String) -> String {
   }
   let is_leap = (year % 4L == 0L && year % 100L != 0L) || year % 400L == 0L
   let month_days = [
-    31L, if is_leap { 29L } else { 28L }, 31L, 30L, 31L, 30L, 31L, 31L, 30L,
-    31L, 30L, 31L,
+    31L,
+    if is_leap {
+      29L
+    } else {
+      28L
+    },
+    31L,
+    30L,
+    31L,
+    30L,
+    31L,
+    31L,
+    30L,
+    31L,
+    30L,
+    31L,
   ]
   let mut month = 1L
   for md in month_days {
@@ -106,11 +120,7 @@ fn query_param(raw_path : String, key : String) -> String? {
               return Some(@mars.url_decode(raw_value))
             }
           }
-          None => {
-            if @mars.url_decode(pair) == key {
-              return Some("")
-            }
-          }
+          None => if @mars.url_decode(pair) == key { return Some("") }
         }
       }
       None
@@ -156,7 +166,7 @@ fn strip_query_and_hash(path : String) -> String {
 }
 
 ///|
-fn find_char(s : String, target : Char) -> Int {
+fn find_char(s : String, target : Char) -> Int32 {
   let mut idx = 0
   for c in s {
     if c == target {

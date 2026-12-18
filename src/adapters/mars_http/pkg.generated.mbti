@@ -20,4 +20,3 @@ pub fn create_app_with_storage(@core.ApiState) -> @mars.Server
 // Type aliases
 
 // Traits
-

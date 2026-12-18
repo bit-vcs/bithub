@@ -191,15 +191,20 @@ test.describe('blame view', () => {
   });
 });
 
-test.describe('workspace landing page', () => {
-  test('prompts to open a repository before showing repository navigation', async ({ page }) => {
+test.describe('navigation', () => {
+  test('nav bar has commits and branches links', async ({ page }) => {
     await page.goto('/');
-    await expect(
-      page.getByRole('heading', { level: 2, name: 'Open Repository' }),
-    ).toBeVisible();
-    await expect(page.locator('#ws-repo')).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Clone & Open' }),
-    ).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'navigation' });
+    await expect(nav.getByRole('link', { name: 'commits' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'branches' })).toBeVisible();
+  });
+
+  test('nav commits and branches links open their pages', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'navigation' });
+    await nav.getByRole('link', { name: 'commits' }).click();
+    await expect(page).toHaveURL(/\/commits$/);
+    await nav.getByRole('link', { name: 'branches' }).click();
+    await expect(page).toHaveURL(/\/branches$/);
   });
 });

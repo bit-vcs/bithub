@@ -1,5 +1,5 @@
 ///|
-fn parse_port(raw : String) -> Int {
+fn parse_port(raw : String) -> Int32 {
   let parsed = @string.parse_int(raw) catch { _ => 4174 }
   if parsed > 0 {
     parsed
@@ -33,6 +33,6 @@ fn main {
         None => @mars_http.create_app()
       }
     },
-    port=port,
+    port~,
   )
 }

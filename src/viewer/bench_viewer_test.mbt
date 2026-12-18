@@ -3,12 +3,12 @@
 ///| run: moon bench -p bit-vcs/bithub/cmd/bithub --target js -f bench_viewer_test.mbt
 
 ///|
-let bench_state : RepoState = RepoState::new(".")
+let bench_state : @viewer.RepoState = @viewer.RepoState::new(".")
 
 ///|
 test "bench scan_repo_files" (b : @bench.T) {
   b.bench(fn() {
-    let files = scan_repo_files(".", 240)
+    let files = @viewer.scan_repo_files(".", 240)
     b.keep(files.length())
   })
 }
@@ -16,7 +16,7 @@ test "bench scan_repo_files" (b : @bench.T) {
 ///|
 test "bench load_repo_issues" (b : @bench.T) {
   b.bench(fn() {
-    let issues = load_repo_issues(".", 120)
+    let issues = @viewer.load_repo_issues(".", 120)
     b.keep(issues.length())
   })
 }

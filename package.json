@@ -24,7 +24,7 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "^1.66.1",
     "tsx": "^4.23.1",
     "wrangler": "^4.114.0"
   },

@@ -1,9 +1,8 @@
 ///|
 priv struct PageHtml {
-  status : Int
+  status : Int32
   html : String
 }
-
 
 ///|
 fn render_layout(
@@ -234,9 +233,10 @@ fn render_layout(
     #|});
     #|</script>
   let head = "<meta charset=\"utf-8\"><style>" + css + terminal_css + "</style>"
-  @sol.render_page(page, title~, head~) + "<script>window._termWsId='';</script>" + terminal_js
+  @sol.render_page(page, title~, head~) +
+  "<script>window._termWsId='';</script>" +
+  terminal_js
 }
-
 
 ///|
 fn render_diff_patch(patch : String) -> @luna.Node[Unit, String] {

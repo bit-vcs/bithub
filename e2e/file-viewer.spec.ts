@@ -204,7 +204,7 @@ test('blob page is readable with javascript disabled', async ({ browser, baseURL
   });
   const page = await context.newPage();
 
-  const response = await page.goto('/blob/src/cmd/bithub/main.mbt');
+  const response = await page.goto('/blob/src/viewer/server.mbt');
   expect(response).not.toBeNull();
   expect(response!.status()).toBe(200);
   await expect(page.getByRole('banner')).toContainText('bithub');

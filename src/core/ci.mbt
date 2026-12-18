@@ -20,7 +20,7 @@ pub struct CiJobRun {
 
 ///|
 pub struct CiStepRun {
-  index : Int
+  index : Int32
   name : String
   status : String
   started_at : String
@@ -104,7 +104,7 @@ pub fn ApiState::process_relay_webhook(
         let text = @utf8.decode_lossy(bytes)
         let result = @actrun.parse_workflow_yaml(text)
         match result.workflow {
-          Some(spec) => {
+          Some(spec) =>
             if @actrun.matches_push_trigger(spec.trigger, push_event) {
               let wf_name = if spec.name.length() > 0 {
                 spec.name
@@ -181,7 +181,6 @@ pub fn ApiState::process_relay_webhook(
               }
               runs.push(run)
             }
-          }
           None => ()
         }
       }
@@ -256,9 +255,9 @@ pub fn ApiState::get_ci_run_detail(
       }
     }
     steps.sort_by(fn(a, b) { a.index.compare(b.index) })
-    jobs.push({ job: job_run, steps })
+    jobs.push({ job: job_run, steps, })
   }
-  Some({ run, jobs })
+  Some({ run, jobs, })
 }
 
 ///|
@@ -266,7 +265,7 @@ pub fn ApiState::update_step_status(
   self : ApiState,
   run_id : String,
   job_id : String,
-  step_index : Int,
+  step_index : Int32,
   status : String,
   timestamp : String,
 ) -> Bool {
@@ -290,7 +289,9 @@ pub fn ApiState::update_step_status(
   } else {
     step_run.started_at
   }
-  let finished = if status == "success" || status == "failure" || status == "skipped" {
+  let finished = if status == "success" ||
+    status == "failure" ||
+    status == "skipped" {
     timestamp
   } else {
     step_run.finished_at
@@ -335,9 +336,12 @@ pub fn ApiState::update_step_status(
           }
           self.store.set_string(
             job_key,
-            serialize_ci_job_run(
-              { ..j, status: job_status, started_at: j_started, finished_at: j_finished },
-            ),
+            serialize_ci_job_run({
+              ..j,
+              status: job_status,
+              started_at: j_started,
+              finished_at: j_finished,
+            }),
           )
         }
         None => ()
@@ -363,7 +367,7 @@ pub fn ApiState::update_step_status(
     Some(r) =>
       self.store.set_string(
         "ci/runs/" + run_id,
-        serialize_ci_run({ ..r, status: run_status }),
+        serialize_ci_run({ ..r, status: run_status, }),
       )
     None => ()
   }
@@ -440,7 +444,6 @@ fn serialize_ci_step_run(step : CiStepRun) -> String {
   ].join("\n")
 }
 
-
 ///|
 fn deserialize_ci_run(text : String) -> CiRun? {
   let f = parse_kv_fields(text)
@@ -482,11 +485,7 @@ fn deserialize_ci_step_run(text : String) -> CiStepRun? {
   if idx_str.length() == 0 {
     return None
   }
-  let idx = try {
-    @string.parse_int(idx_str)
-  } catch {
-    _ => return None
-  }
+  let idx = @string.parse_int(idx_str) catch { _ => return None }
   Some({
     index: idx,
     name: f.get("name").unwrap_or(""),
