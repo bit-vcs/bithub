@@ -1,15 +1,15 @@
 ///|
-let lazy_app : Ref[@mars.Server?] = Ref::new(None)
+let lazy_app : Ref[@mars.Server?] = Ref::Ref(None)
 
 ///|
-let r2_initialized : Ref[Bool] = Ref::new(false)
+let r2_initialized : Ref[Bool] = Ref::Ref(false)
 
 ///|
 fn get_app(env : @mars.JsEnv) -> @mars.Server {
   match lazy_app.val {
     Some(app) => app
     None => {
-      let app = if has_r2_binding(env) && not(r2_initialized.val) {
+      let app = if has_r2_binding(env) && !r2_initialized.val {
         // Use R2-backed storage on Cloudflare Workers
         r2_initialized.val = true
         let r2 = @core.R2Storage::new("BITHUB_STORE")
@@ -45,6 +45,7 @@ extern "js" fn has_r2_binding(env : @mars.JsEnv) -> Bool =
   #| }
 
 ///|
+#export_name("fetch")
 pub fn fetch(
   request : @mars.JsRequest,
   env : @mars.JsEnv,
@@ -53,9 +54,4 @@ pub fn fetch(
   let app = get_app(env)
   let handler = app.to_handler_with_env(env, exec_ctx)
   handler(request)
-}
-
-///|
-fn main {
-  // Workers entry: fetch is exported via ESM, main is unused
 }

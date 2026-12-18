@@ -5,7 +5,6 @@ import {
   "mizchi/markdown",
   "mizchi/sol",
   "bit-vcs/bithub/core",
-  "moonbitlang/core/json",
 }
 
 supported_targets = "js"

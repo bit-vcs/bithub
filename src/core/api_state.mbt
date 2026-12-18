@@ -190,11 +190,7 @@ pub fn ApiState::list_entries(
   let entries : Array[FileEntry] = []
   for name in names {
     let full_path = join_path(path, name)
-    entries.push({
-      name,
-      path: full_path,
-      is_dir: not(self.store.has(full_path)),
-    })
+    entries.push({ name, path: full_path, is_dir: !self.store.has(full_path), })
   }
   entries
 }
@@ -455,10 +451,10 @@ pub fn ApiState::list_branches(self : ApiState) -> Array[BranchEntry] {
     }
   }
   entries.sort_by(fn(a, b) {
-    if a.current && not(b.current) {
+    if a.current && !b.current {
       return -1
     }
-    if not(a.current) && b.current {
+    if !a.current && b.current {
       return 1
     }
     String::compare(a.name, b.name)
@@ -507,7 +503,7 @@ pub fn ApiState::list_workflows(self : ApiState) -> Array[WorkflowEntry] {
   names.sort_by(fn(a, b) { String::compare(a, b) })
   for name in names {
     let path = workflow_dir + "/" + name
-    if not(name.has_suffix(".yml") || name.has_suffix(".yaml")) {
+    if !(name.has_suffix(".yml") || name.has_suffix(".yaml")) {
       continue
     }
     match self.store.get(path) {
@@ -695,7 +691,7 @@ fn collect_search_results(
             if results.length() >= max_results {
               return
             }
-            let line = line_view.to_string()
+            let line = line_view.to_owned()
             if string_contains(line, query) {
               results.push({ path: full_path, line_number: line_num, line, })
             }
@@ -1226,7 +1222,7 @@ pub struct RepoStats {
 ///|
 pub fn ApiState::repo_stats(self : ApiState) -> RepoStats {
   let commits = self.list_commits()
-  let author_counts : Map[String, Int32] = {}
+  let author_counts : Map[String, Int32] = Map([])
   for commit in commits {
     let name = match commit.author.find(" <") {
       Some(i) => String::unsafe_substring(commit.author, start=0, end=i)
@@ -1317,7 +1313,7 @@ pub fn ApiState::list_pr_comments(
 ///|
 pub fn ApiState::activity_rss(self : ApiState, base_url : String) -> String {
   let events = self.activity_feed(limit=20)
-  let sb = StringBuilder::new()
+  let sb = StringBuilder::StringBuilder()
   sb.write_string("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
   sb.write_string("<rss version=\"2.0\">\n<channel>\n")
   sb.write_string("<title>bithub activity</title>\n")
@@ -1347,7 +1343,7 @@ pub fn ApiState::activity_rss(self : ApiState, base_url : String) -> String {
 
 ///|
 pub fn xml_escape(s : String) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder::StringBuilder()
   for c in s {
     match c {
       '&' => sb.write_string("&amp;")
@@ -1379,7 +1375,7 @@ pub fn ApiState::blame(self : ApiState, path : String) -> Array[BlameLine]? {
   }
   let lines : Array[String] = []
   for line_view in content.split("\n") {
-    lines.push(line_view.to_string())
+    lines.push(line_view.to_owned())
   }
   // Walk commits in reverse chronological order to find which commit
   // last touched each line. Simple approach: check if file changed in
@@ -1512,7 +1508,7 @@ pub fn ApiState::compare_commits(
   // Walk from head back to base, collecting commits and diffs
   let commits : Array[CommitEntry] = []
   let all_files : Array[DiffFileEntry] = []
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   let mut current = head_sha
   let mut found_base = false
   // Walk up to 100 commits to prevent infinite loops
@@ -1525,7 +1521,7 @@ pub fn ApiState::compare_commits(
       Some(detail) => {
         commits.push(detail.commit)
         for df in detail.diff_files {
-          if not(seen.contains(df.path)) {
+          if !seen.contains(df.path) {
             seen.set(df.path, true)
             all_files.push(df)
           }
@@ -1535,7 +1531,7 @@ pub fn ApiState::compare_commits(
       None => break
     }
   }
-  if not(found_base) && commits.length() == 0 {
+  if !found_base && commits.length() == 0 {
     return None
   }
   Some({ base_sha, head_sha, commits, all_files, })

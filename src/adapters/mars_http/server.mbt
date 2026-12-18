@@ -36,19 +36,19 @@ fn require_write(api : @core.ApiState, ctx : @mars.Context) -> @core.TokenInfo? 
       if info.role.can_write() {
         Some(info)
       } else {
-        let e : Map[String, Json] = {}
+        let e : Map[String, Json] = Map([])
         e.set("error", Json("forbidden: write permission required"))
         ctx.json(Json(e), status=403)
         None
       }
     InvalidToken => {
-      let e : Map[String, Json] = {}
+      let e : Map[String, Json] = Map([])
       e.set("error", Json("unauthorized: invalid token"))
       ctx.json(Json(e), status=401)
       None
     }
     Anonymous => {
-      let e : Map[String, Json] = {}
+      let e : Map[String, Json] = Map([])
       e.set("error", Json("unauthorized: Bearer token required"))
       ctx.json(Json(e), status=401)
       None

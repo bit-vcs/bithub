@@ -46,7 +46,10 @@ extern "js" fn r2_put(
   #| })()
 
 ///|
-extern "js" fn r2_list(bucket_name : String, prefix : String) -> FixedArray[String] =
+extern "js" fn r2_list(
+  bucket_name : String,
+  prefix : String,
+) -> FixedArray[String] =
   #| (() => {
   #|   return (bucket_name, prefix) => {
   #|     const cache = globalThis.__r2_cache || {};

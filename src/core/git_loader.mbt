@@ -94,7 +94,7 @@ pub fn write_file_and_commit(
   write_file_to_disk(full_path, content)
   let dir = parent_dir(full_path)
   git_exec(dir, "git add " + full_path)
-  let author_arg = if author.length() > 0 && not(author.contains("<")) {
+  let author_arg = if author.length() > 0 && !author.contains("<") {
     " --author=\"" + author + " <" + author + "@bithub>\""
   } else if author.length() > 0 {
     " --author=\"" + author + "\""
@@ -171,7 +171,7 @@ pub fn load_git_tags_into_storage(
         let sha = sha_raw
           .trim_start(chars=" \n\r\t")
           .trim_end(chars=" \n\r\t")
-          .to_string()
+          .to_owned()
         store.set_string("git/tags/" + name, "sha=" + sha + "\nmessage=" + name)
       }
       None => ()
@@ -238,7 +238,7 @@ impl @bit.RepoFileSystem for NodeFs with fn mtime(_self, path) {
 
 ///|
 /// Returns [seconds, nanoseconds] of the file's mtime, or [] on failure.
-extern "js" fn node_mtime_safe(path : String) -> FixedArray[Int] =
+extern "js" fn node_mtime_safe(path : String) -> FixedArray[Int32] =
   #| (path) => {
   #|   try {
   #|     const fs = require("node:fs");

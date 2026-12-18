@@ -20,6 +20,7 @@ import {
 
 import {
   "moonbitlang/core/bench",
+  "moonbitlang/core/debug",
 } for "test"
 
 supported_targets = "js"

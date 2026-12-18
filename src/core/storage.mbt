@@ -89,7 +89,7 @@ pub impl Storage for MapStorage with fn set_string(self, key, value) {
 ///|
 pub impl Storage for MapStorage with fn list(self, prefix) {
   let result : Array[String] = []
-  let seen : Map[String, Bool] = {}
+  let seen : Map[String, Bool] = Map([])
   let prefix_with_slash = if prefix.length() == 0 { "" } else { prefix + "/" }
   for key, _ in self.data {
     if prefix_with_slash.length() == 0 || key.has_prefix(prefix_with_slash) {
@@ -105,7 +105,7 @@ pub impl Storage for MapStorage with fn list(self, prefix) {
         Some(i) => String::unsafe_substring(rest, start=0, end=i)
         None => rest
       }
-      if not(seen.contains(name)) {
+      if !seen.contains(name) {
         seen.set(name, true)
         result.push(name)
       }
@@ -121,9 +121,9 @@ pub impl Storage for MapStorage with fn has(self, key) {
 
 ///|
 fn parse_kv_fields(text : String) -> Map[String, String] {
-  let fields : Map[String, String] = {}
+  let fields : Map[String, String] = Map([])
   for line_view in text.split("\n") {
-    let line = line_view.to_string()
+    let line = line_view.to_owned()
     if line.length() == 0 {
       continue
     }

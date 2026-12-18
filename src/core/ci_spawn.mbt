@@ -65,7 +65,7 @@ pub fn spawn_request_to_env_json(
   req : CiSpawnRequest,
   config : CiSpawnConfig,
 ) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder::StringBuilder()
   sb.write_string("{")
   sb.write_string("\"BITHUB_URL\":\"" + config.bithub_url + "\",")
   sb.write_string("\"BITHUB_TOKEN\":\"" + config.bithub_token + "\",")

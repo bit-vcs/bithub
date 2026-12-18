@@ -1,7 +1,7 @@
 ///|
 pub fn load_repo_issues(root : String, limit : Int32) -> Array[IssueSummary] {
   let git_dir = @npath.join2(root, ".git")
-  if not(@nfs.existsSync(git_dir)) {
+  if !@nfs.existsSync(git_dir) {
     return []
   }
   let os_fs = JsOsFs::new()
@@ -45,7 +45,7 @@ fn ensure_dir(path : String) -> Unit raise @bit.GitError {
   let parts = path.split("/").collect()
   let mut current = ""
   for part_view in parts {
-    let part = part_view.to_string()
+    let part = part_view.to_owned()
     if part.length() == 0 {
       current = "/"
       continue
@@ -56,7 +56,7 @@ fn ensure_dir(path : String) -> Unit raise @bit.GitError {
       current + "/" + part
     }
     let exists = @fs.is_dir(current) catch { _ => false }
-    if not(exists) {
+    if !exists {
       @fs.create_dir(current) catch {
         err => raise io_error(err)
       }
@@ -107,7 +107,7 @@ impl @bit.RepoFileSystem for JsOsFs with fn read_file(_self, path) {
 ///|
 impl @bit.RepoFileSystem for JsOsFs with fn readdir(_self, path) {
   let entries = @fs.read_dir(path) catch { err => raise io_error(err) }
-  entries.to_array()
+  entries.to_owned()
 }
 
 ///|
