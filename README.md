@@ -35,7 +35,7 @@ pnpm test:e2e:cf      # src/cmd/main fetch (Cloudflare-style)
 ## Benchmark
 
 ```bash
-moon bench -p bit-vcs/bithub/cmd/bithub --target js -f bench_viewer_test.mbt
+moon bench -p bit-vcs/bithub/viewer --target js -f bench_viewer_test.mbt
 pnpm bench
 moon run src/cmd/bithub_bench --target js -- . 20
 ```

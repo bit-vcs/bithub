@@ -1,5 +1,5 @@
 import {
-  "bit-vcs/bithub/cmd/bithub",
+  "bit-vcs/bithub/viewer",
   "mizchi/js_builtin/date" @jdate,
   "mizchi/js_node/process" @nprocess,
   "moonbitlang/core/string",

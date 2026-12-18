@@ -74,16 +74,16 @@ fn main {
   println("iterations: \{iterations}")
 
   let repo_state_new = run_bench("RepoState::new", iterations, fn() {
-    ignore(@bithub.RepoState::new(repo))
+    ignore(@viewer.RepoState::new(repo))
   })
   let scan_files = run_bench("scan_repo_files", iterations, fn() {
-    ignore(@bithub.scan_repo_files(repo, 240))
+    ignore(@viewer.scan_repo_files(repo, 240))
   })
   let load_issues = run_bench("load_repo_issues", iterations, fn() {
-    ignore(@bithub.load_repo_issues(repo, 120))
+    ignore(@viewer.load_repo_issues(repo, 120))
   })
 
-  let state = @bithub.RepoState::new(repo)
+  let state = @viewer.RepoState::new(repo)
   let render_root = run_bench("RepoState::render_root", iterations, fn() {
     ignore(state.render_root())
   })
