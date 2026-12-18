@@ -1,7 +1,11 @@
 ///|
 test "sanitize_rel_path blocks traversal" {
-  inspect(sanitize_rel_path("README.md"), content="Some(\"README.md\")")
-  inspect(sanitize_rel_path("/src/main.mbt"), content="Some(\"src/main.mbt\")")
+  inspect(sanitize_rel_path("README.md"), content=(
+    #|Some(README.md)
+  ))
+  inspect(sanitize_rel_path("/src/main.mbt"), content=(
+    #|Some(src/main.mbt)
+  ))
   inspect(sanitize_rel_path("../secret"), content="None")
   inspect(sanitize_rel_path("a/../../b"), content="None")
 }

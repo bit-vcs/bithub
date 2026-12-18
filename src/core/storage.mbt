@@ -1,47 +1,50 @@
-///| Storage trait: abstract key-value backend for ApiState.
+///|
+/// Storage trait: abstract key-value backend for ApiState.
 ///  Implementations: MemoryStorage (in-memory, default),
 ///  and future R2Storage (Cloudflare R2), FsStorage (local filesystem), etc.
 pub(open) trait Storage {
   /// Get a value by key. Returns None if not found.
-  get(Self, String) -> Bytes?
+  fn get(Self, String) -> Bytes?
   /// Set a value by key (UTF-8 string convenience).
-  set_string(Self, String, String) -> Unit
+  fn set_string(Self, String, String) -> Unit
   /// List child keys under a prefix (one level, not recursive).
-  list(Self, String) -> Array[String]
+  fn list(Self, String) -> Array[String]
   /// Check if a key exists as a leaf (has a value, not just children).
-  has(Self, String) -> Bool
+  fn has(Self, String) -> Bool
 }
 
-///| MemoryStorage wraps the existing @kv.Kv for in-memory use.
+///|
+/// MemoryStorage wraps the existing @kv.Kv for in-memory use.
 pub struct MemoryStorage {
   kv : @kv.Kv
 }
 
 ///|
-impl Storage for MemoryStorage with get(self, key) {
+impl Storage for MemoryStorage with fn get(self, key) {
   self.kv.get(key)
 }
 
 ///|
-impl Storage for MemoryStorage with set_string(self, key, value) {
+impl Storage for MemoryStorage with fn set_string(self, key, value) {
   self.kv.set_string(key, value)
 }
 
 ///|
-impl Storage for MemoryStorage with list(self, prefix) {
+impl Storage for MemoryStorage with fn list(self, prefix) {
   self.kv.list(prefix)
 }
 
 ///|
-impl Storage for MemoryStorage with has(self, key) {
+impl Storage for MemoryStorage with fn has(self, key) {
   self.kv.has(key)
 }
 
-///| Create a MemoryStorage with seeded demo data.
+///|
+/// Create a MemoryStorage with seeded demo data.
 pub fn MemoryStorage::new_seeded() -> MemoryStorage {
   let fs = @bit.TestFs::new()
   let bit_fs = @bitfs.Fs::empty("/repo/.git")
-  let tree : KvWorkingTree = { fs: bit_fs, backing_fs: fs, write_fs: fs }
+  let tree : KvWorkingTree = { fs: bit_fs, backing_fs: fs, write_fs: fs, }
   let store : KvObjectStore = {
     backing_fs: fs,
     write_fs: fs,
@@ -58,7 +61,8 @@ pub fn MemoryStorage::new_seeded() -> MemoryStorage {
   mem
 }
 
-///| MapStorage: simple in-memory Map-based storage (no bit/kv dependency).
+///|
+/// MapStorage: simple in-memory Map-based storage (no bit/kv dependency).
 ///  Useful for testing and lightweight deployments.
 pub struct MapStorage {
   data : Map[String, String]
@@ -66,11 +70,11 @@ pub struct MapStorage {
 
 ///|
 pub fn MapStorage::new() -> MapStorage {
-  { data: {} }
+  { data: {}, }
 }
 
 ///|
-pub impl Storage for MapStorage with get(self, key) {
+pub impl Storage for MapStorage with fn get(self, key) {
   match self.data.get(key) {
     Some(v) => Some(@utf8.encode(v))
     None => None
@@ -78,19 +82,15 @@ pub impl Storage for MapStorage with get(self, key) {
 }
 
 ///|
-pub impl Storage for MapStorage with set_string(self, key, value) {
+pub impl Storage for MapStorage with fn set_string(self, key, value) {
   self.data.set(key, value)
 }
 
 ///|
-pub impl Storage for MapStorage with list(self, prefix) {
+pub impl Storage for MapStorage with fn list(self, prefix) {
   let result : Array[String] = []
   let seen : Map[String, Bool] = {}
-  let prefix_with_slash = if prefix.length() == 0 {
-    ""
-  } else {
-    prefix + "/"
-  }
+  let prefix_with_slash = if prefix.length() == 0 { "" } else { prefix + "/" }
   for key, _ in self.data {
     if prefix_with_slash.length() == 0 || key.has_prefix(prefix_with_slash) {
       let rest = String::unsafe_substring(
@@ -115,7 +115,7 @@ pub impl Storage for MapStorage with list(self, prefix) {
 }
 
 ///|
-pub impl Storage for MapStorage with has(self, key) {
+pub impl Storage for MapStorage with fn has(self, key) {
   self.data.contains(key)
 }
 
@@ -142,3 +142,6 @@ fn parse_kv_fields(text : String) -> Map[String, String] {
   }
   fields
 }
+
+///|
+pub extend MapStorage with Storage::{get, set_string, list, has}

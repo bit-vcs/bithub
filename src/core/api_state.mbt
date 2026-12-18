@@ -7,7 +7,7 @@ pub struct FileEntry {
 
 ///|
 pub struct FileLookup {
-  status : Int
+  status : Int32
   path : String
   content : String?
 }
@@ -21,52 +21,52 @@ priv struct KvWorkingTree {
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with read_file(self, path) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn read_file(self, path) {
   self.fs.read_file(self.backing_fs, path)
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with write_file(self, path, data) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn write_file(self, path, data) {
   self.fs.write_file(path, data)
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with remove_file(self, path) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn remove_file(self, path) {
   self.fs.remove_file(path)
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with is_file(self, path) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn is_file(self, path) {
   self.fs.is_file(self.backing_fs, path)
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with is_dir(self, path) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn is_dir(self, path) {
   self.fs.is_dir(self.backing_fs, path)
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with readdir(self, path) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn readdir(self, path) {
   self.fs.readdir(self.backing_fs, path)
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with is_dirty(self) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn is_dirty(self) {
   self.fs.is_dirty()
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with rollback(self) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn rollback(self) {
   self.fs.rollback()
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with get_working_files(self) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn get_working_files(self) {
   self.fs.get_working_files()
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with snapshot(
+impl @bitlib.WorkingTree for KvWorkingTree with fn snapshot(
   self,
   message,
   author,
@@ -83,7 +83,7 @@ impl @bitlib.WorkingTree for KvWorkingTree with snapshot(
 }
 
 ///|
-impl @bitlib.WorkingTree for KvWorkingTree with checkout(self, commit_id) {
+impl @bitlib.WorkingTree for KvWorkingTree with fn checkout(self, commit_id) {
   self.fs.checkout_snapshot(self.backing_fs, commit_id)
 }
 
@@ -96,18 +96,18 @@ priv struct KvObjectStore {
 }
 
 ///|
-impl @bitlib.ObjectStore for KvObjectStore with get(self, id) {
+impl @bitlib.ObjectStore for KvObjectStore with fn get(self, id) {
   let db = @bitlib.ObjectDb::load(self.backing_fs, self.git_dir)
   db.get(self.backing_fs, id)
 }
 
 ///|
-impl @bitlib.ObjectStore for KvObjectStore with put(self, obj_type, data) {
+impl @bitlib.ObjectStore for KvObjectStore with fn put(self, obj_type, data) {
   @bitlib.write_loose_object(self.write_fs, self.git_dir, obj_type, data)
 }
 
 ///|
-impl @bitlib.ObjectStore for KvObjectStore with has(self, id) {
+impl @bitlib.ObjectStore for KvObjectStore with fn has(self, id) {
   let db = @bitlib.ObjectDb::load(self.backing_fs, self.git_dir) catch {
     _ => return false
   }
@@ -123,12 +123,12 @@ pub struct ApiState {
 
 ///|
 pub fn ApiState::new() -> ApiState {
-  { store: MemoryStorage::new_seeded(), repo_root: "" }
+  { store: MemoryStorage::new_seeded(), repo_root: "", }
 }
 
 ///|
 pub fn ApiState::with_storage(store : &Storage) -> ApiState {
-  { store, repo_root: "" }
+  { store, repo_root: "", }
 }
 
 ///|
@@ -154,10 +154,12 @@ pub fn ApiState::from_repo(root : String) -> ApiState {
   if store.get("auth/tokens/tok-owner-001") is None {
     store.set_string("auth/tokens/tok-owner-001", "identity=admin\nrole=owner")
     store.set_string("auth/tokens/tok-write-001", "identity=ci-bot\nrole=write")
-    store.set_string("auth/tokens/tok-alice", "identity=agent-alice\nrole=owner")
+    store.set_string(
+      "auth/tokens/tok-alice", "identity=agent-alice\nrole=owner",
+    )
     store.set_string("auth/tokens/tok-bob", "identity=agent-bob\nrole=write")
   }
-  { store, repo_root: root }
+  { store, repo_root: root, }
 }
 
 ///|
@@ -166,17 +168,14 @@ pub fn ApiState::readme_markdown(self : ApiState) -> String {
 }
 
 ///|
-pub fn ApiState::lookup_file(
-  self : ApiState,
-  raw_path : String,
-) -> FileLookup {
+pub fn ApiState::lookup_file(self : ApiState, raw_path : String) -> FileLookup {
   let path = normalize_path(raw_path)
   if path.length() == 0 {
-    return { status: 404, path, content: None }
+    return { status: 404, path, content: None, }
   }
   match self.file_text(path) {
-    Some(content) => { status: 200, path, content: Some(content) }
-    None => { status: 404, path, content: None }
+    Some(content) => { status: 200, path, content: Some(content), }
+    None => { status: 404, path, content: None, }
   }
 }
 
@@ -191,7 +190,11 @@ pub fn ApiState::list_entries(
   let entries : Array[FileEntry] = []
   for name in names {
     let full_path = join_path(path, name)
-    entries.push({ name, path: full_path, is_dir: not(self.store.has(full_path)) })
+    entries.push({
+      name,
+      path: full_path,
+      is_dir: not(self.store.has(full_path)),
+    })
   }
   entries
 }
@@ -205,15 +208,15 @@ pub fn ApiState::file_text(self : ApiState, raw_path : String) -> String? {
   }
 }
 
-
 // ---- Permissions ----
 
 ///|
+#derive(Eq)
 pub enum Role {
   Owner
   Write
   Read
-} derive(Eq)
+}
 
 ///|
 pub fn Role::to_string(self : Role) -> String {
@@ -260,7 +263,7 @@ pub fn ApiState::resolve_token(self : ApiState, token : String) -> TokenInfo? {
         _ => Read
       }
       if identity.length() > 0 {
-        Some({ identity, role })
+        Some({ identity, role, })
       } else {
         None
       }
@@ -286,7 +289,7 @@ pub fn ApiState::list_tokens(self : ApiState) -> Array[TokenInfo] {
           _ => Read
         }
         if identity.length() > 0 {
-          entries.push({ identity, role })
+          entries.push({ identity, role, })
         }
       }
       None => ()
@@ -403,7 +406,7 @@ pub fn ApiState::get_commit(self : ApiState, sha : String) -> CommitDetail? {
               None => ()
             }
           }
-          Some({ commit, parent_sha: parent, diff_files })
+          Some({ commit, parent_sha: parent, diff_files, })
         }
         None => None
       }
@@ -421,7 +424,7 @@ fn parse_commit_entry(text : String, sha : String) -> CommitEntry? {
   if message.length() == 0 && author.length() == 0 {
     return None
   }
-  Some({ sha, message, author, timestamp })
+  Some({ sha, message, author, timestamp, })
 }
 
 // ---- Branches ----
@@ -467,7 +470,7 @@ pub fn ApiState::list_branches(self : ApiState) -> Array[BranchEntry] {
 pub struct WorkflowEntry {
   filename : String
   name : String
-  job_count : Int
+  job_count : Int32
   triggers : Array[String]
 }
 
@@ -484,7 +487,7 @@ pub struct WorkflowJobSummary {
   id : String
   name : String
   runs_on : Array[String]
-  step_count : Int
+  step_count : Int32
   steps : Array[WorkflowStepSummary]
 }
 
@@ -516,19 +519,22 @@ pub fn ApiState::list_workflows(self : ApiState) -> Array[WorkflowEntry] {
             let triggers = collect_triggers(wf)
             entries.push({
               filename: name,
-              name: if wf.name.length() > 0 { wf.name } else { name },
+              name: if wf.name.length() > 0 {
+                wf.name
+              } else {
+                name
+              },
               job_count: wf.jobs.length(),
               triggers,
             })
           }
-          None => {
+          None =>
             entries.push({
               filename: name,
-              name: name,
+              name,
               job_count: 0,
               triggers: ["(parse error)"],
             })
-          }
         }
       }
       None => ()
@@ -556,9 +562,7 @@ pub fn ApiState::workflow_detail(
               let run_preview = match step.run {
                 Some(r) =>
                   if r.length() > 60 {
-                    Some(
-                      String::unsafe_substring(r, start=0, end=60) + "...",
-                    )
+                    Some(String::unsafe_substring(r, start=0, end=60) + "...")
                   } else {
                     Some(r)
                   }
@@ -573,7 +577,11 @@ pub fn ApiState::workflow_detail(
             }
             jobs.push({
               id: job.id,
-              name: if job.name.length() > 0 { job.name } else { job.id },
+              name: if job.name.length() > 0 {
+                job.name
+              } else {
+                job.id
+              },
               runs_on: job.runs_on,
               step_count: job.steps.length(),
               steps,
@@ -581,7 +589,11 @@ pub fn ApiState::workflow_detail(
           }
           Some({
             filename,
-            name: if wf.name.length() > 0 { wf.name } else { filename },
+            name: if wf.name.length() > 0 {
+              wf.name
+            } else {
+              filename
+            },
             triggers: collect_triggers(wf),
             jobs,
           })
@@ -637,7 +649,7 @@ fn join_path(parent : String, child : String) -> String {
 ///|
 pub struct SearchResult {
   path : String
-  line_number : Int
+  line_number : Int32
   line : String
 }
 
@@ -645,7 +657,7 @@ pub struct SearchResult {
 pub fn ApiState::search(
   self : ApiState,
   query : String,
-  max_results~ : Int = 50,
+  max_results~ : Int32 = 50,
 ) -> Array[SearchResult] {
   if query.length() == 0 {
     return []
@@ -661,7 +673,7 @@ fn collect_search_results(
   prefix : String,
   query : String,
   results : Array[SearchResult],
-  max_results : Int,
+  max_results : Int32,
 ) -> Unit {
   if results.length() >= max_results {
     return
@@ -685,7 +697,7 @@ fn collect_search_results(
             }
             let line = line_view.to_string()
             if string_contains(line, query) {
-              results.push({ path: full_path, line_number: line_num, line })
+              results.push({ path: full_path, line_number: line_num, line, })
             }
             line_num += 1
           }
@@ -804,7 +816,7 @@ pub fn ApiState::get_issue(self : ApiState, id : String) -> IssueDetail? {
           None => ()
         }
       }
-      Some({ issue, comments })
+      Some({ issue, comments, })
     }
     None => None
   }
@@ -860,15 +872,10 @@ pub fn ApiState::add_comment(
   }
   let existing = self.store.list("issues/" + issue_id + "/comments")
   let next_id = existing.length().to_string()
-  let comment = [
-    "author=" + author,
-    "body=" + body,
-    "created_at=" + timestamp,
-  ].join("\n")
-  self.store.set_string(
-    "issues/" + issue_id + "/comments/" + next_id,
-    comment,
+  let comment = ["author=" + author, "body=" + body, "created_at=" + timestamp].join(
+    "\n",
   )
+  self.store.set_string("issues/" + issue_id + "/comments/" + next_id, comment)
   true
 }
 
@@ -902,7 +909,7 @@ pub struct WebhookLogEntry {
   event_type : String
   source : String
   timestamp : String
-  triggered : Int
+  triggered : Int32
 }
 
 ///|
@@ -912,7 +919,7 @@ pub fn ApiState::log_webhook(
   event_type : String,
   source : String,
   timestamp : String,
-  triggered : Int,
+  triggered : Int32,
 ) -> Unit {
   let meta = [
     "event_type=" + event_type,
@@ -950,7 +957,7 @@ pub fn ApiState::list_webhooks(self : ApiState) -> Array[WebhookLogEntry] {
 }
 
 ///|
-pub fn parse_int_safe(s : String) -> Int {
+pub fn parse_int_safe(s : String) -> Int32 {
   let mut n = 0
   for c in s {
     if c >= '0' && c <= '9' {
@@ -1015,9 +1022,7 @@ pub fn ApiState::create_pull_request(
 }
 
 ///|
-pub fn ApiState::list_pull_requests(
-  self : ApiState,
-) -> Array[PullRequest] {
+pub fn ApiState::list_pull_requests(self : ApiState) -> Array[PullRequest] {
   let ids = self.store.list("prs")
   let entries : Array[PullRequest] = []
   for id in ids {
@@ -1063,17 +1068,14 @@ pub fn ApiState::get_pull_request(
         None => ""
       }
       let compare = self.compare_commits(pr.base_ref, pr.head_ref)
-      Some({ pr, body, compare })
+      Some({ pr, body, compare, })
     }
     None => None
   }
 }
 
 ///|
-pub fn ApiState::merge_pull_request(
-  self : ApiState,
-  id : String,
-) -> Bool {
+pub fn ApiState::merge_pull_request(self : ApiState, id : String) -> Bool {
   match self.store.get("prs/" + id + "/meta") {
     Some(bytes) => {
       let fields = parse_kv_fields(@utf8.decode_lossy(bytes))
@@ -1093,10 +1095,7 @@ pub fn ApiState::merge_pull_request(
 }
 
 ///|
-pub fn ApiState::close_pull_request(
-  self : ApiState,
-  id : String,
-) -> Bool {
+pub fn ApiState::close_pull_request(self : ApiState, id : String) -> Bool {
   match self.store.get("prs/" + id + "/meta") {
     Some(bytes) => {
       let fields = parse_kv_fields(@utf8.decode_lossy(bytes))
@@ -1134,10 +1133,10 @@ pub fn ApiState::edit_file(
   timestamp : String,
 ) -> FileEditResult {
   if path.length() == 0 {
-    return { ok: false, commit_sha: "", error: "empty path" }
+    return { ok: false, commit_sha: "", error: "empty path", }
   }
   if message.length() == 0 {
-    return { ok: false, commit_sha: "", error: "empty commit message" }
+    return { ok: false, commit_sha: "", error: "empty commit message", }
   }
   // Write file to storage
   self.store.set_string(path, content)
@@ -1167,7 +1166,7 @@ pub fn ApiState::edit_file(
     "git/diffs/" + sha + "/0",
     "path=" + path + "\nkind=modified\npatch=(edited via web)",
   )
-  { ok: true, commit_sha: sha, error: "" }
+  { ok: true, commit_sha: sha, error: "", }
 }
 
 ///|
@@ -1176,7 +1175,9 @@ pub fn simple_hash(input : String) -> String {
   for c in input {
     h = h * 33 + c.to_int()
   }
-  if h < 0 { h = -h }
+  if h < 0 {
+    h = -h
+  }
   h.to_string()
 }
 
@@ -1214,18 +1215,18 @@ pub fn ApiState::list_tags(self : ApiState) -> Array[TagEntry] {
 
 ///|
 pub struct RepoStats {
-  file_count : Int
-  commit_count : Int
-  branch_count : Int
-  issue_count : Int
-  pr_count : Int
-  contributors : Array[(String, Int)] // (author, commit_count)
+  file_count : Int32
+  commit_count : Int32
+  branch_count : Int32
+  issue_count : Int32
+  pr_count : Int32
+  contributors : Array[(String, Int32)] // (author, commit_count)
 }
 
 ///|
 pub fn ApiState::repo_stats(self : ApiState) -> RepoStats {
   let commits = self.list_commits()
-  let author_counts : Map[String, Int] = {}
+  let author_counts : Map[String, Int32] = {}
   for commit in commits {
     let name = match commit.author.find(" <") {
       Some(i) => String::unsafe_substring(commit.author, start=0, end=i)
@@ -1234,7 +1235,7 @@ pub fn ApiState::repo_stats(self : ApiState) -> RepoStats {
     let current = author_counts.get(name).unwrap_or(0)
     author_counts.set(name, current + 1)
   }
-  let contributors : Array[(String, Int)] = []
+  let contributors : Array[(String, Int32)] = []
   for name, count in author_counts {
     contributors.push((name, count))
   }
@@ -1252,7 +1253,7 @@ pub fn ApiState::repo_stats(self : ApiState) -> RepoStats {
 }
 
 ///|
-fn count_files(store : &Storage, prefix : String) -> Int {
+fn count_files(store : &Storage, prefix : String) -> Int32 {
   let mut count = 0
   let names = store.list(prefix)
   for name in names {
@@ -1281,11 +1282,9 @@ pub fn ApiState::add_pr_comment(
   }
   let existing = self.store.list("prs/" + pr_id + "/comments")
   let next_id = existing.length().to_string()
-  let comment = [
-    "author=" + author,
-    "body=" + body,
-    "created_at=" + timestamp,
-  ].join("\n")
+  let comment = ["author=" + author, "body=" + body, "created_at=" + timestamp].join(
+    "\n",
+  )
   self.store.set_string("prs/" + pr_id + "/comments/" + next_id, comment)
   true
 }
@@ -1316,10 +1315,7 @@ pub fn ApiState::list_pr_comments(
 // ---- RSS Feed ----
 
 ///|
-pub fn ApiState::activity_rss(
-  self : ApiState,
-  base_url : String,
-) -> String {
+pub fn ApiState::activity_rss(self : ApiState, base_url : String) -> String {
   let events = self.activity_feed(limit=20)
   let sb = StringBuilder::new()
   sb.write_string("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
@@ -1368,17 +1364,14 @@ pub fn xml_escape(s : String) -> String {
 
 ///|
 pub struct BlameLine {
-  line_number : Int
+  line_number : Int32
   content : String
   commit_sha : String
   author : String
 }
 
 ///|
-pub fn ApiState::blame(
-  self : ApiState,
-  path : String,
-) -> Array[BlameLine]? {
+pub fn ApiState::blame(self : ApiState, path : String) -> Array[BlameLine]? {
   // Get current file content
   let content = match self.file_text(path) {
     Some(c) => c
@@ -1397,14 +1390,13 @@ pub fn ApiState::blame(
   let file_commits : Array[CommitEntry] = []
   for commit in commits {
     match self.get_commit(commit.sha) {
-      Some(detail) => {
+      Some(detail) =>
         for df in detail.diff_files {
           if df.path == path {
             file_commits.push(commit)
             break
           }
         }
-      }
       None => ()
     }
   }
@@ -1416,7 +1408,7 @@ pub fn ApiState::blame(
   } else if commits.length() > 0 {
     commits[commits.length() - 1]
   } else {
-    { sha: "unknown", message: "", author: "unknown", timestamp: "" }
+    { sha: "unknown", message: "", author: "unknown", timestamp: "", }
   }
   for i in 0..<lines.length() {
     result.push({
@@ -1443,7 +1435,7 @@ pub struct ActivityEvent {
 ///|
 pub fn ApiState::activity_feed(
   self : ApiState,
-  limit~ : Int = 20,
+  limit~ : Int32 = 20,
 ) -> Array[ActivityEvent] {
   let events : Array[ActivityEvent] = []
   // Commits
@@ -1546,5 +1538,5 @@ pub fn ApiState::compare_commits(
   if not(found_base) && commits.length() == 0 {
     return None
   }
-  Some({ base_sha, head_sha, commits, all_files })
+  Some({ base_sha, head_sha, commits, all_files, })
 }

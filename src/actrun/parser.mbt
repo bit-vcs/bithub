@@ -1,6 +1,6 @@
 ///|
 priv struct YamlLine {
-  indent : Int
+  indent : Int32
   text : String
   raw : String
 }
@@ -22,12 +22,12 @@ priv enum YamlValue {
 ///|
 priv struct WorkflowYamlParser {
   lines : Array[YamlLine]
-  mut idx : Int
+  mut idx : Int32
   errors : Array[String]
 }
 
 ///|
-fn count_indent(raw : String, line_no : Int, errors : Array[String]) -> Int {
+fn count_indent(raw : String, line_no : Int32, errors : Array[String]) -> Int32 {
   let mut indent = 0
   while indent < raw.length() {
     let ch = raw.unsafe_get(indent)
@@ -82,7 +82,7 @@ fn collect_yaml_lines(text : String, errors : Array[String]) -> Array[YamlLine] 
     } else {
       String::unsafe_substring(raw, start=indent, end=raw.length())
     }
-    lines.push({ indent, text: strip_yaml_comment(content), raw })
+    lines.push({ indent, text: strip_yaml_comment(content), raw, })
     line_no += 1
   }
   lines
@@ -91,7 +91,7 @@ fn collect_yaml_lines(text : String, errors : Array[String]) -> Array[YamlLine] 
 ///|
 fn yaml_parser_new(text : String) -> WorkflowYamlParser {
   let errors : Array[String] = []
-  { lines: collect_yaml_lines(text, errors), idx: 0, errors }
+  { lines: collect_yaml_lines(text, errors), idx: 0, errors, }
 }
 
 ///|
@@ -248,7 +248,7 @@ fn parse_inline_map(text : String) -> YamlValue {
           value: YamlValue::Str(unquote_yaml_string(value)),
         })
       Some((key, None)) =>
-        fields.push({ key: unquote_yaml_string(key), value: YamlValue::Null })
+        fields.push({ key: unquote_yaml_string(key), value: YamlValue::Null, })
       None => ()
     }
   }
@@ -282,7 +282,7 @@ fn parse_inline_value(text : String) -> YamlValue {
 ///|
 fn WorkflowYamlParser::parse_block_scalar(
   self : WorkflowYamlParser,
-  parent_indent : Int,
+  parent_indent : Int32,
   folded : Bool,
 ) -> YamlValue {
   let scalar_lines : Array[String] = []
@@ -328,7 +328,7 @@ fn WorkflowYamlParser::parse_block_scalar(
 fn WorkflowYamlParser::parse_mapping_entry(
   self : WorkflowYamlParser,
   text : String,
-  expected_indent : Int,
+  expected_indent : Int32,
 ) -> (String, YamlValue)? {
   match split_key_value(text) {
     Some((raw_key, value_text)) => {
@@ -366,7 +366,7 @@ fn WorkflowYamlParser::parse_mapping_entry(
 ///|
 fn WorkflowYamlParser::parse_mapping(
   self : WorkflowYamlParser,
-  indent : Int,
+  indent : Int32,
 ) -> YamlValue {
   let fields : Array[YamlField] = []
   while true {
@@ -378,7 +378,7 @@ fn WorkflowYamlParser::parse_mapping(
     }
     self.idx += 1
     match self.parse_mapping_entry(line.text, indent) {
-      Some((key, value)) => fields.push({ key, value })
+      Some((key, value)) => fields.push({ key, value, })
       None => ()
     }
   }
@@ -388,7 +388,7 @@ fn WorkflowYamlParser::parse_mapping(
 ///|
 fn WorkflowYamlParser::parse_sequence(
   self : WorkflowYamlParser,
-  indent : Int,
+  indent : Int32,
 ) -> YamlValue {
   let values : Array[YamlValue] = []
   while true {
@@ -414,7 +414,7 @@ fn WorkflowYamlParser::parse_sequence(
     if split_key_value(item_text) is Some(_) {
       let fields : Array[YamlField] = []
       match self.parse_mapping_entry(item_text, indent + 2) {
-        Some((key, value)) => fields.push({ key, value })
+        Some((key, value)) => fields.push({ key, value, })
         None => ()
       }
       while true {
@@ -426,7 +426,7 @@ fn WorkflowYamlParser::parse_sequence(
         }
         self.idx += 1
         match self.parse_mapping_entry(next.text, indent + 2) {
-          Some((key, value)) => fields.push({ key, value })
+          Some((key, value)) => fields.push({ key, value, })
           None => ()
         }
       }
@@ -441,7 +441,7 @@ fn WorkflowYamlParser::parse_sequence(
 ///|
 fn WorkflowYamlParser::parse_block(
   self : WorkflowYamlParser,
-  indent : Int,
+  indent : Int32,
 ) -> YamlValue {
   self.skip_ignorable()
   if self.idx >= self.lines.length() {
@@ -589,14 +589,14 @@ fn yaml_as_optional_int(
   value : YamlValue?,
   errors : Array[String],
   ctx : String,
-) -> Int? {
+) -> Int32? {
   match value {
     Some(Str(text)) => {
       let trimmed = text.trim(chars=" \t\r\n").to_string()
       if trimmed.length() == 0 {
         return None
       }
-      let parsed = @strconv.parse_int64(trimmed) catch {
+      let parsed = @string.parse_int64(trimmed) catch {
         _ => {
           errors.push(ctx + " must be an integer")
           return None
@@ -644,7 +644,7 @@ fn yaml_as_string_map_list(
 ///|
 fn matrix_product_rows(
   axes : Array[(String, Array[String])],
-  idx : Int,
+  idx : Int32,
   current : Map[String, String],
   rows : Array[Map[String, String]],
 ) -> Unit {
@@ -1661,7 +1661,7 @@ fn parse_action_manifest_yaml(text : String) -> ActionManifestParseResult {
   }
   guard yaml is Obj(root_fields) else {
     errors.push("local action root must be a mapping")
-    return { action: None, errors }
+    return { action: None, errors, }
   }
 
   let name = yaml_as_optional_string(
@@ -1760,7 +1760,7 @@ fn parse_action_manifest_yaml(text : String) -> ActionManifestParseResult {
     errors.push("runs.post-if must be success() or always() in MVP")
   }
   if errors.length() > 0 {
-    { action: None, errors }
+    { action: None, errors, }
   } else {
     {
       action: Some({
@@ -1788,7 +1788,7 @@ fn parse_action_manifest_yaml(text : String) -> ActionManifestParseResult {
 pub fn parse_local_action_yaml(text : String) -> LocalActionParseResult {
   let parsed = parse_action_manifest_yaml(text)
   guard parsed.action is Some(action) else {
-    return { action: None, errors: parsed.errors }
+    return { action: None, errors: parsed.errors, }
   }
   let errors : Array[String] = []
   for err in parsed.errors {
@@ -1798,7 +1798,7 @@ pub fn parse_local_action_yaml(text : String) -> LocalActionParseResult {
     errors.push("only composite local actions are supported in MVP")
   }
   if errors.length() > 0 {
-    { action: None, errors }
+    { action: None, errors, }
   } else {
     {
       action: Some(
@@ -1818,7 +1818,7 @@ pub fn parse_workflow_yaml(text : String) -> WorkflowParseResult {
   }
   guard yaml is Obj(root_fields) else {
     errors.push("workflow root must be a mapping")
-    return { workflow: None, errors }
+    return { workflow: None, errors, }
   }
 
   let jobs_value = yaml_obj_get(root_fields, "jobs")
@@ -1865,8 +1865,8 @@ pub fn parse_workflow_yaml(text : String) -> WorkflowParseResult {
   )
 
   if errors.length() > 0 {
-    { workflow: None, errors }
+    { workflow: None, errors, }
   } else {
-    { workflow: Some(workflow), errors }
+    { workflow: Some(workflow), errors, }
   }
 }

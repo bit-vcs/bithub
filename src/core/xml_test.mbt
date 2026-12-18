@@ -35,5 +35,8 @@ test "xml_escape all special chars" {
 
 ///|
 test "xml_escape complex example" {
-  inspect(xml_escape("Hello \"world\" & <tag>"), content="Hello &quot;world&quot; &amp; &lt;tag&gt;")
+  inspect(
+    xml_escape("Hello \"world\" & <tag>"),
+    content="Hello &quot;world&quot; &amp; &lt;tag&gt;",
+  )
 }

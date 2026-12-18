@@ -16,7 +16,7 @@ pub fn issue_summary(String, String, String) -> IssueSummary
 
 pub fn load_repo_file(String, String) -> String?
 
-pub fn load_repo_issues(String, Int) -> Array[IssueSummary]
+pub fn load_repo_issues(String, Int32) -> Array[IssueSummary]
 
 pub fn parse_catalog_text(String) -> Array[(String, String)]
 
@@ -24,20 +24,20 @@ pub fn parse_cli_options(Array[String]) -> CliOptions
 
 pub fn parse_relay_nodes_from_poll(String) -> Array[RelayPeer]
 
-pub fn render_p2p_command(String, String, Int) -> String
+pub fn render_p2p_command(String, String, Int32) -> String
 
 pub fn replace_path_prefix_with_tilde(String, String) -> String
 
 pub fn sanitize_rel_path(String) -> String?
 
-pub fn scan_repo_files(String, Int) -> Array[String]
+pub fn scan_repo_files(String, Int32) -> Array[String]
 
 // Errors
 
 // Types and methods
 pub struct CliOptions {
   repo : String
-  port : Int
+  port : Int32
   enable_p2p : Bool
   p2p_command_template : String?
   catalog_path : String?
@@ -52,7 +52,7 @@ pub struct IssueSummary {
 }
 
 pub struct PageResponse {
-  status : Int
+  status : Int32
   html : String
 }
 
@@ -78,4 +78,3 @@ pub fn RepoState::render_root(Self) -> PageResponse
 // Type aliases
 
 // Traits
-

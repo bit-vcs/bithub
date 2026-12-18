@@ -24,9 +24,7 @@ test "mars_route_specs contains API routes" {
     post_routes.filter(fn(r) { r.path == "/api/webhook/relay" }).length() == 1,
   )
   assert_true(
-    post_routes
-    .filter(fn(r) { r.path == "/api/actions/runs/status" })
-    .length() ==
+    post_routes.filter(fn(r) { r.path == "/api/actions/runs/status" }).length() ==
     1,
   )
 }
@@ -49,8 +47,12 @@ test "ApiState exposes README markdown text" {
 test "ApiState lists filer entries as data" {
   let api = ApiState::new()
   let root = api.list_entries("")
-  assert_true(root.any(fn(entry) { entry.name == "README.md" && not(entry.is_dir) }))
-  assert_true(root.any(fn(entry) { entry.name == "moon.mod.json" && not(entry.is_dir) }))
+  assert_true(
+    root.any(fn(entry) { entry.name == "README.md" && not(entry.is_dir) }),
+  )
+  assert_true(
+    root.any(fn(entry) { entry.name == "moon.mod.json" && not(entry.is_dir) }),
+  )
   assert_true(root.any(fn(entry) { entry.name == "src" && entry.is_dir }))
 
   let core = api.list_entries("src/core")
@@ -111,7 +113,9 @@ test "ApiState workflow_detail returns job and step info" {
   let build = detail.jobs[0]
   inspect(build.id, content="build")
   inspect(build.step_count, content="4")
-  inspect(build.steps[0].uses, content="Some(\"actions/checkout@v4\")")
+  inspect(build.steps[0].uses, content=(
+    #|Some(actions/checkout@v4)
+  ))
   inspect(build.steps[1].name, content="Install dependencies")
 }
 
@@ -125,11 +129,15 @@ test "ApiState workflow_detail returns None for missing file" {
 test "extract_branch_from_relay_ref extracts branch name" {
   inspect(
     extract_branch_from_relay_ref("refs/relay/incoming/main"),
-    content="Some(\"main\")",
+    content=(
+      #|Some(main)
+    ),
   )
   inspect(
     extract_branch_from_relay_ref("refs/relay/incoming/feature/foo"),
-    content="Some(\"feature/foo\")",
+    content=(
+      #|Some(feature/foo)
+    ),
   )
   inspect(extract_branch_from_relay_ref("refs/heads/main"), content="None")
   inspect(extract_branch_from_relay_ref(""), content="None")
@@ -143,21 +151,18 @@ fn make_relay_webhook(
   source~ : String = "deno:127.0.0.1:8788",
 ) -> Json {
   let obj : Map[String, Json] = {}
-  obj.set("event_type", event_type.to_json())
-  obj.set("event_id", event_id.to_json())
-  obj.set("occurred_at", (1700000000).to_json())
-  obj.set("ref", relay_ref.to_json())
-  obj.set("source", source.to_json())
-  obj.set("room", "main".to_json())
-  obj.set("target", "session:abc123".to_json())
-  obj.to_json()
+  obj.set("event_type", Json(event_type))
+  obj.set("event_id", Json(event_id))
+  obj.set("occurred_at", Json(1700000000))
+  obj.set("ref", Json(relay_ref))
+  obj.set("source", Json(source))
+  obj.set("room", Json("main"))
+  obj.set("target", Json("session:abc123"))
+  Json(obj)
 }
 
 ///|
-fn find_job(
-  detail : CiRunDetail,
-  job_id : String,
-) -> CiJobRunDetail? {
+fn find_job(detail : CiRunDetail, job_id : String) -> CiJobRunDetail? {
   for jd in detail.jobs {
     if jd.job.job_id == job_id {
       return Some(jd)
@@ -300,13 +305,19 @@ test "MapStorage: list returns child keys at one level" {
   s.set_string("z", "4")
   let children = s.list("a")
   children.sort_by(fn(a, b) { String::compare(a, b) })
-  inspect(children, content="[\"b\", \"x\"]")
+  inspect(children, content=(
+    #|[b, x]
+  ))
   let grandchildren = s.list("a/b")
   grandchildren.sort_by(fn(a, b) { String::compare(a, b) })
-  inspect(grandchildren, content="[\"c\", \"d\"]")
+  inspect(grandchildren, content=(
+    #|[c, d]
+  ))
   let root = s.list("")
   root.sort_by(fn(a, b) { String::compare(a, b) })
-  inspect(root, content="[\"a\", \"z\"]")
+  inspect(root, content=(
+    #|[a, z]
+  ))
 }
 
 ///|
@@ -328,9 +339,13 @@ test "FsStorage: get/set/has/list round-trip" {
   s.set_string("a/b/c", "nested")
   assert_true(s.has("a/b/c"))
   let children = s.list("a")
-  inspect(children, content="[\"b\"]")
+  inspect(children, content=(
+    #|[b]
+  ))
   let grandchildren = s.list("a/b")
-  inspect(grandchildren, content="[\"c\"]")
+  inspect(grandchildren, content=(
+    #|[c]
+  ))
 }
 
 ///|
@@ -338,8 +353,7 @@ test "ApiState works with MapStorage backend" {
   let s : &Storage = MapStorage::new()
   s.set_string("README.md", "# test")
   s.set_string(
-    ".github/workflows/ci.yml",
-    "name: CI\non:\n  push:\n    branches:\n      - main\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Test\n        run: echo ok",
+    ".github/workflows/ci.yml", "name: CI\non:\n  push:\n    branches:\n      - main\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Test\n        run: echo ok",
   )
   s.set_string("auth/tokens/test-tok", "identity=tester\nrole=write")
   let api = ApiState::with_storage(s)

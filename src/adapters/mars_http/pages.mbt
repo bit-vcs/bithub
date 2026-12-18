@@ -47,10 +47,9 @@ fn render_file_page(api : @core.ApiState, raw_path : String) -> PageHtml {
     Some(content) => {
       let body_nodes = if is_markdown_path(result.path) {
         [
-          @components.region(
-            aria_label="file markdown",
-            [@luna.raw_html(@markdown.md_to_html(content))],
-          ),
+          @components.region(aria_label="file markdown", [
+            @luna.raw_html(@markdown.md_to_html(content)),
+          ]),
         ]
       } else {
         [
@@ -67,10 +66,17 @@ fn render_file_page(api : @core.ApiState, raw_path : String) -> PageHtml {
       for node in body_nodes {
         content_nodes.push(node)
       }
-      { status: result.status, html: render_layout(result.path, content_nodes) }
+      {
+        status: result.status,
+        html: render_layout(result.path, content_nodes),
+      }
     }
     None => {
-      let missing_title = if result.path.length() == 0 { "file" } else { result.path }
+      let missing_title = if result.path.length() == 0 {
+        "file"
+      } else {
+        result.path
+      }
       {
         status: result.status,
         html: render_layout(missing_title, [
@@ -91,10 +97,9 @@ fn render_workflows_page(api : @core.ApiState) -> String {
     rows.push(
       @luna.h("tr", [], [
         @luna.h("td", [], [
-          @components.link(
-            "/actions/workflows/" + wf.filename,
-            [@luna.text(wf.name)],
-          ),
+          @components.link("/actions/workflows/" + wf.filename, [
+            @luna.text(wf.name),
+          ]),
         ]),
         @luna.h("td", [], [@luna.text(wf.filename)]),
         @luna.h("td", [], [@luna.text(trigger_text)]),
@@ -147,9 +152,12 @@ fn render_workflow_detail_page(
       let content : Array[@luna.Node[Unit, String]] = [
         @luna.h("h1", [], [@luna.text(detail.name)]),
         @luna.h("p", [], [
-          @luna.text("file: " + detail.filename + " | triggers: " + detail.triggers.join(
-            ", ",
-          )),
+          @luna.text(
+            "file: " +
+            detail.filename +
+            " | triggers: " +
+            detail.triggers.join(", "),
+          ),
         ]),
       ]
       for job in detail.jobs {
@@ -172,32 +180,31 @@ fn render_workflow_detail_page(
           )
         }
         let runs_on_text = job.runs_on.join(", ")
-        content.push(
-          @luna.h("h2", [], [
-            @luna.text("Job: " + job.name),
-          ]),
-        )
+        content.push(@luna.h("h2", [], [@luna.text("Job: " + job.name)]))
         content.push(
           @luna.h("p", [], [
             @luna.text(
-              "runs-on: " + runs_on_text + " | steps: " + job.step_count.to_string(),
+              "runs-on: " +
+              runs_on_text +
+              " | steps: " +
+              job.step_count.to_string(),
             ),
           ]),
         )
         content.push(@luna.h("ol", [], step_nodes))
       }
-      { status: 200, html: render_layout(detail.name, content) }
+      { status: 200, html: render_layout(detail.name, content), }
     }
-    None => {
-      status: 404,
-      html: render_layout(filename, [
-        @luna.h("h1", [], [@luna.text(filename)]),
-        @luna.h("p", [], [@luna.text("workflow not found")]),
-      ]),
-    }
+    None =>
+      {
+        status: 404,
+        html: render_layout(filename, [
+          @luna.h("h1", [], [@luna.text(filename)]),
+          @luna.h("p", [], [@luna.text("workflow not found")]),
+        ]),
+      }
   }
 }
-
 
 ///|
 fn render_tags_page(api : @core.ApiState) -> String {
@@ -238,28 +245,19 @@ fn render_tags_page(api : @core.ApiState) -> String {
     ]),
     @luna.h("tbody", [], rows),
   ])
-  render_layout("Tags", [
-    @luna.h("h1", [], [@luna.text("Tags")]),
-    table,
-  ])
+  render_layout("Tags", [@luna.h("h1", [], [@luna.text("Tags")]), table])
 }
 
 ///|
 fn render_stats_page(api : @core.ApiState) -> String {
   let stats = api.repo_stats()
   let stat_items : Array[@luna.Node[Unit, String]] = [
-    @luna.h("li", [], [
-      @luna.text("Files: " + stats.file_count.to_string()),
-    ]),
-    @luna.h("li", [], [
-      @luna.text("Commits: " + stats.commit_count.to_string()),
-    ]),
+    @luna.h("li", [], [@luna.text("Files: " + stats.file_count.to_string())]),
+    @luna.h("li", [], [@luna.text("Commits: " + stats.commit_count.to_string())]),
     @luna.h("li", [], [
       @luna.text("Branches: " + stats.branch_count.to_string()),
     ]),
-    @luna.h("li", [], [
-      @luna.text("Issues: " + stats.issue_count.to_string()),
-    ]),
+    @luna.h("li", [], [@luna.text("Issues: " + stats.issue_count.to_string())]),
     @luna.h("li", [], [
       @luna.text("Pull Requests: " + stats.pr_count.to_string()),
     ]),
@@ -269,17 +267,13 @@ fn render_stats_page(api : @core.ApiState) -> String {
     @luna.h("ul", [], stat_items),
   ]
   if stats.contributors.length() > 0 {
-    content.push(
-      @luna.h("h2", [], [@luna.text("Contributors")]),
-    )
+    content.push(@luna.h("h2", [], [@luna.text("Contributors")]))
     let contrib_rows : Array[@luna.Node[Unit, String]] = []
     for entry in stats.contributors {
       contrib_rows.push(
         @luna.h("tr", [], [
           @luna.h("td", [], [@luna.text(entry.0)]),
-          @luna.h("td", [], [
-            @luna.text(entry.1.to_string() + " commits"),
-          ]),
+          @luna.h("td", [], [@luna.text(entry.1.to_string() + " commits")]),
         ]),
       )
     }
@@ -348,10 +342,9 @@ fn render_blame_page(api : @core.ApiState, raw_path : String) -> PageHtml {
                 ),
               ],
               [
-                @components.link(
-                  "/commit/" + line.commit_sha,
-                  [@luna.text(short_sha)],
-                ),
+                @components.link("/commit/" + line.commit_sha, [
+                  @luna.text(short_sha),
+                ]),
               ],
             ),
             @luna.h(
@@ -398,26 +391,22 @@ fn render_blame_page(api : @core.ApiState, raw_path : String) -> PageHtml {
         html: render_layout("Blame: " + raw_path, [
           @luna.h("h1", [], [@luna.text("Blame: " + raw_path)]),
           @luna.h("p", [], [
-            @components.link(
-              "/file?path=" + raw_path,
-              [@luna.text("view file")],
-            ),
+            @components.link("/file?path=" + raw_path, [@luna.text("view file")]),
           ]),
-          @luna.h(
-            "div",
-            [("style", @luna.attr_static("overflow-x:auto;"))],
-            [table],
-          ),
+          @luna.h("div", [("style", @luna.attr_static("overflow-x:auto;"))], [
+            table,
+          ]),
         ]),
       }
     }
-    None => {
-      status: 404,
-      html: render_layout("Blame", [
-        @luna.h("h1", [], [@luna.text("Blame: " + raw_path)]),
-        @luna.h("p", [], [@luna.text("file not found")]),
-      ]),
-    }
+    None =>
+      {
+        status: 404,
+        html: render_layout("Blame", [
+          @luna.h("h1", [], [@luna.text("Blame: " + raw_path)]),
+          @luna.h("p", [], [@luna.text("file not found")]),
+        ]),
+      }
   }
 }
 
@@ -479,12 +468,8 @@ fn render_pulls_page(api : @core.ApiState) -> String {
           @components.link("/pulls/" + pr.id, [@luna.text("#" + pr.id)]),
         ]),
         @luna.h("td", [], [@luna.text(pr.title)]),
-        @luna.h("td", [], [
-          @luna.text(state_icon + " " + pr.state),
-        ]),
-        @luna.h("td", [], [
-          @luna.text(pr.base_ref + " ← " + pr.head_ref),
-        ]),
+        @luna.h("td", [], [@luna.text(state_icon + " " + pr.state)]),
+        @luna.h("td", [], [@luna.text(pr.base_ref + " ← " + pr.head_ref)]),
         @luna.h("td", [], [@luna.text(pr.author)]),
       ]),
     )
@@ -517,16 +502,11 @@ fn render_pulls_page(api : @core.ApiState) -> String {
 }
 
 ///|
-fn render_pull_detail_page(
-  api : @core.ApiState,
-  id : String,
-) -> PageHtml {
+fn render_pull_detail_page(api : @core.ApiState, id : String) -> PageHtml {
   match api.get_pull_request(id) {
     Some(detail) => {
       let content : Array[@luna.Node[Unit, String]] = [
-        @luna.h("h1", [], [
-          @luna.text("PR #" + id + " " + detail.pr.title),
-        ]),
+        @luna.h("h1", [], [@luna.text("PR #" + id + " " + detail.pr.title)]),
         @luna.h("p", [], [
           @luna.text(
             "state: " +
@@ -542,10 +522,9 @@ fn render_pull_detail_page(
       ]
       if detail.body.length() > 0 {
         content.push(
-          @components.region(
-            aria_label="PR description",
-            [@luna.raw_html(@markdown.md_to_html(detail.body))],
-          ),
+          @components.region(aria_label="PR description", [
+            @luna.raw_html(@markdown.md_to_html(detail.body)),
+          ]),
         )
       }
       match detail.compare {
@@ -561,9 +540,7 @@ fn render_pull_detail_page(
             ]),
           )
           if cmp.all_files.length() > 0 {
-            content.push(
-              @luna.h("h2", [], [@luna.text("Files changed")]),
-            )
+            content.push(@luna.h("h2", [], [@luna.text("Files changed")]))
             let file_nodes : Array[@luna.Node[Unit, String]] = []
             for df in cmp.all_files {
               file_nodes.push(
@@ -583,9 +560,7 @@ fn render_pull_detail_page(
       if comments.length() > 0 {
         content.push(
           @luna.h("h2", [], [
-            @luna.text(
-              "Comments (" + comments.length().to_string() + ")",
-            ),
+            @luna.text("Comments (" + comments.length().to_string() + ")"),
           ]),
         )
         for comment in comments {
@@ -611,15 +586,16 @@ fn render_pull_detail_page(
           )
         }
       }
-      { status: 200, html: render_layout("PR #" + id, content) }
+      { status: 200, html: render_layout("PR #" + id, content), }
     }
-    None => {
-      status: 404,
-      html: render_layout("Pull Request", [
-        @luna.h("h1", [], [@luna.text("PR #" + id)]),
-        @luna.h("p", [], [@luna.text("pull request not found")]),
-      ]),
-    }
+    None =>
+      {
+        status: 404,
+        html: render_layout("Pull Request", [
+          @luna.h("h1", [], [@luna.text("PR #" + id)]),
+          @luna.h("p", [], [@luna.text("pull request not found")]),
+        ]),
+      }
   }
 }
 
@@ -629,7 +605,10 @@ fn render_search_page(api : @core.ApiState, query : String) -> String {
     @luna.h("h1", [], [@luna.text("Search")]),
     @luna.h(
       "form",
-      [("method", @luna.attr_static("get")), ("action", @luna.attr_static("/search"))],
+      [
+        ("method", @luna.attr_static("get")),
+        ("action", @luna.attr_static("/search")),
+      ],
       [
         @luna.h(
           "input",
@@ -663,10 +642,9 @@ fn render_search_page(api : @core.ApiState, query : String) -> String {
     for r in results {
       result_nodes.push(
         @luna.h("li", [], [
-          @components.link(
-            "/file?path=" + r.path,
-            [@luna.text(r.path + ":" + r.line_number.to_string())],
-          ),
+          @components.link("/file?path=" + r.path, [
+            @luna.text(r.path + ":" + r.line_number.to_string()),
+          ]),
           @luna.h("pre", [("class", @luna.attr_static("source-code"))], [
             @luna.h("code", [], [@luna.text(r.line)]),
           ]),
@@ -689,10 +667,7 @@ fn render_issues_page(api : @core.ApiState) -> String {
     rows.push(
       @luna.h("tr", [], [
         @luna.h("td", [], [
-          @components.link(
-            "/issues/" + issue.id,
-            [@luna.text("#" + issue.id)],
-          ),
+          @components.link("/issues/" + issue.id, [@luna.text("#" + issue.id)]),
         ]),
         @luna.h("td", [], [@luna.text(issue.title)]),
         @luna.h("td", [], [@luna.text(state_label + " " + issue.state)]),
@@ -720,17 +695,11 @@ fn render_issues_page(api : @core.ApiState) -> String {
     ]),
     @luna.h("tbody", [], rows),
   ])
-  render_layout("Issues", [
-    @luna.h("h1", [], [@luna.text("Issues")]),
-    table,
-  ])
+  render_layout("Issues", [@luna.h("h1", [], [@luna.text("Issues")]), table])
 }
 
 ///|
-fn render_issue_detail_page(
-  api : @core.ApiState,
-  id : String,
-) -> PageHtml {
+fn render_issue_detail_page(api : @core.ApiState, id : String) -> PageHtml {
   match api.get_issue(id) {
     Some(detail) => {
       let state_label = if detail.issue.state == "open" {
@@ -755,10 +724,9 @@ fn render_issue_detail_page(
       ]
       if detail.issue.body.length() > 0 {
         content.push(
-          @components.region(
-            aria_label="issue body",
-            [@luna.raw_html(@markdown.md_to_html(detail.issue.body))],
-          ),
+          @components.region(aria_label="issue body", [
+            @luna.raw_html(@markdown.md_to_html(detail.issue.body)),
+          ]),
         )
       }
       if detail.comments.length() > 0 {
@@ -792,15 +760,19 @@ fn render_issue_detail_page(
           )
         }
       }
-      { status: 200, html: render_layout("#" + id + " " + detail.issue.title, content) }
+      {
+        status: 200,
+        html: render_layout("#" + id + " " + detail.issue.title, content),
+      }
     }
-    None => {
-      status: 404,
-      html: render_layout("Issue", [
-        @luna.h("h1", [], [@luna.text("Issue #" + id)]),
-        @luna.h("p", [], [@luna.text("issue not found")]),
-      ]),
-    }
+    None =>
+      {
+        status: 404,
+        html: render_layout("Issue", [
+          @luna.h("h1", [], [@luna.text("Issue #" + id)]),
+          @luna.h("p", [], [@luna.text("issue not found")]),
+        ]),
+      }
   }
 }
 
@@ -818,9 +790,7 @@ fn render_activity_page(api : @core.ApiState) -> String {
     items.push(
       @luna.h("tr", [], [
         @luna.h("td", [], [@luna.text(event.kind)]),
-        @luna.h("td", [], [
-          @components.link(href, [@luna.text(event.title)]),
-        ]),
+        @luna.h("td", [], [@components.link(href, [@luna.text(event.title)])]),
         @luna.h("td", [], [@luna.text(event.detail)]),
         @luna.h("td", [], [@luna.text(format_timestamp(event.timestamp))]),
       ]),
@@ -846,17 +816,11 @@ fn render_activity_page(api : @core.ApiState) -> String {
     ]),
     @luna.h("tbody", [], items),
   ])
-  render_layout("Activity", [
-    @luna.h("h1", [], [@luna.text("Activity")]),
-    table,
-  ])
+  render_layout("Activity", [@luna.h("h1", [], [@luna.text("Activity")]), table])
 }
 
 ///|
-fn render_compare_page(
-  api : @core.ApiState,
-  spec : String,
-) -> PageHtml {
+fn render_compare_page(api : @core.ApiState, spec : String) -> PageHtml {
   // spec format: "base...head"
   let parts = match spec.find("...") {
     Some(i) => {
@@ -867,22 +831,19 @@ fn render_compare_page(
     None => None
   }
   match parts {
-    None => {
-      status: 400,
-      html: render_layout("Compare", [
-        @luna.h("h1", [], [@luna.text("Compare")]),
-        @luna.h("p", [], [
-          @luna.text("usage: /compare/base...head"),
+    None =>
+      {
+        status: 400,
+        html: render_layout("Compare", [
+          @luna.h("h1", [], [@luna.text("Compare")]),
+          @luna.h("p", [], [@luna.text("usage: /compare/base...head")]),
         ]),
-      ]),
-    }
+      }
     Some((base, head)) =>
       match api.compare_commits(base, head) {
         Some(result) => {
           let content : Array[@luna.Node[Unit, String]] = [
-            @luna.h("h1", [], [
-              @luna.text("Compare: " + base + "..." + head),
-            ]),
+            @luna.h("h1", [], [@luna.text("Compare: " + base + "..." + head)]),
             @luna.h("p", [], [
               @luna.text(
                 result.commits.length().to_string() +
@@ -894,22 +855,16 @@ fn render_compare_page(
           ]
           // Commit list
           if result.commits.length() > 0 {
-            content.push(
-              @luna.h("h2", [], [@luna.text("Commits")]),
-            )
+            content.push(@luna.h("h2", [], [@luna.text("Commits")]))
             let commit_nodes : Array[@luna.Node[Unit, String]] = []
             for c in result.commits {
               let first_line = match c.message.find("\n") {
-                Some(i) =>
-                  String::unsafe_substring(c.message, start=0, end=i)
+                Some(i) => String::unsafe_substring(c.message, start=0, end=i)
                 None => c.message
               }
               commit_nodes.push(
                 @luna.h("li", [], [
-                  @components.link(
-                    "/commit/" + c.sha,
-                    [@luna.text(c.sha)],
-                  ),
+                  @components.link("/commit/" + c.sha, [@luna.text(c.sha)]),
                   @luna.text(" " + first_line),
                 ]),
               )
@@ -918,9 +873,7 @@ fn render_compare_page(
           }
           // Changed files
           if result.all_files.length() > 0 {
-            content.push(
-              @luna.h("h2", [], [@luna.text("Files changed")]),
-            )
+            content.push(@luna.h("h2", [], [@luna.text("Files changed")]))
             let file_nodes : Array[@luna.Node[Unit, String]] = []
             for df in result.all_files {
               file_nodes.push(
@@ -946,15 +899,16 @@ fn render_compare_page(
             html: render_layout("Compare: " + base + "..." + head, content),
           }
         }
-        None => {
-          status: 404,
-          html: render_layout("Compare", [
-            @luna.h("h1", [], [
-              @luna.text("Compare: " + base + "..." + head),
+        None =>
+          {
+            status: 404,
+            html: render_layout("Compare", [
+              @luna.h("h1", [], [@luna.text("Compare: " + base + "..." + head)]),
+              @luna.h("p", [], [
+                @luna.text("no commits found between these refs"),
+              ]),
             ]),
-            @luna.h("p", [], [@luna.text("no commits found between these refs")]),
-          ]),
-        }
+          }
       }
   }
 }
@@ -1004,17 +958,11 @@ fn render_commits_page(api : @core.ApiState) -> String {
     ]),
     @luna.h("tbody", [], rows),
   ])
-  render_layout("Commits", [
-    @luna.h("h1", [], [@luna.text("Commits")]),
-    table,
-  ])
+  render_layout("Commits", [@luna.h("h1", [], [@luna.text("Commits")]), table])
 }
 
 ///|
-fn render_commit_detail_page(
-  api : @core.ApiState,
-  sha : String,
-) -> PageHtml {
+fn render_commit_detail_page(api : @core.ApiState, sha : String) -> PageHtml {
   if sha.length() == 0 {
     return {
       status: 400,
@@ -1027,12 +975,8 @@ fn render_commit_detail_page(
   match api.get_commit(sha) {
     Some(detail) => {
       let content : Array[@luna.Node[Unit, String]] = [
-        @luna.h("h1", [], [
-          @luna.text("Commit: " + sha),
-        ]),
-        @luna.h("p", [], [
-          @luna.text(detail.commit.message),
-        ]),
+        @luna.h("h1", [], [@luna.text("Commit: " + sha)]),
+        @luna.h("p", [], [@luna.text(detail.commit.message)]),
         @luna.h("p", [], [
           @luna.text(
             "author: " +
@@ -1046,10 +990,9 @@ fn render_commit_detail_page(
         content.push(
           @luna.h("p", [], [
             @luna.text("parent: "),
-            @components.link(
-              "/commit/" + detail.parent_sha,
-              [@luna.text(detail.parent_sha)],
-            ),
+            @components.link("/commit/" + detail.parent_sha, [
+              @luna.text(detail.parent_sha),
+            ]),
           ]),
         )
       }
@@ -1073,15 +1016,16 @@ fn render_commit_detail_page(
         }
         content.push(@luna.h("ul", [], diff_nodes))
       }
-      { status: 200, html: render_layout("Commit: " + sha, content) }
+      { status: 200, html: render_layout("Commit: " + sha, content), }
     }
-    None => {
-      status: 404,
-      html: render_layout("Commit", [
-        @luna.h("h1", [], [@luna.text("Commit: " + sha)]),
-        @luna.h("p", [], [@luna.text("commit not found")]),
-      ]),
-    }
+    None =>
+      {
+        status: 404,
+        html: render_layout("Commit", [
+          @luna.h("h1", [], [@luna.text("Commit: " + sha)]),
+          @luna.h("p", [], [@luna.text("commit not found")]),
+        ]),
+      }
   }
 }
 
@@ -1127,10 +1071,7 @@ fn render_branches_page(api : @core.ApiState) -> String {
     ]),
     @luna.h("tbody", [], rows),
   ])
-  render_layout("Branches", [
-    @luna.h("h1", [], [@luna.text("Branches")]),
-    table,
-  ])
+  render_layout("Branches", [@luna.h("h1", [], [@luna.text("Branches")]), table])
 }
 
 ///|
@@ -1141,10 +1082,7 @@ fn render_ci_page(api : @core.ApiState) -> String {
     rows.push(
       @luna.h("tr", [], [
         @luna.h("td", [], [
-          @components.link(
-            "/actions/runs/" + run.id,
-            [@luna.text(run.id)],
-          ),
+          @components.link("/actions/runs/" + run.id, [@luna.text(run.id)]),
         ]),
         @luna.h("td", [], [@luna.text(run.workflow_name)]),
         @luna.h("td", [], [@luna.text(run.ref_name)]),
@@ -1174,17 +1112,11 @@ fn render_ci_page(api : @core.ApiState) -> String {
     ]),
     @luna.h("tbody", [], rows),
   ])
-  render_layout("CI Runs", [
-    @luna.h("h1", [], [@luna.text("CI Runs")]),
-    table,
-  ])
+  render_layout("CI Runs", [@luna.h("h1", [], [@luna.text("CI Runs")]), table])
 }
 
 ///|
-fn render_ci_run_detail_page(
-  api : @core.ApiState,
-  run_id : String,
-) -> PageHtml {
+fn render_ci_run_detail_page(api : @core.ApiState, run_id : String) -> PageHtml {
   if run_id.length() == 0 {
     return {
       status: 400,
@@ -1198,9 +1130,7 @@ fn render_ci_run_detail_page(
     Some(detail) => {
       let status_label = detail.run.status
       let content : Array[@luna.Node[Unit, String]] = [
-        @luna.h("h1", [], [
-          @luna.text("CI Run: " + detail.run.workflow_name),
-        ]),
+        @luna.h("h1", [], [@luna.text("CI Run: " + detail.run.workflow_name)]),
         @luna.h("p", [], [
           @luna.text(
             "ref: " +
@@ -1226,9 +1156,7 @@ fn render_ci_run_detail_page(
           step_nodes.push(
             @luna.h("li", [], [
               @luna.h("strong", [], [@luna.text(step.name)]),
-              @luna.text(
-                " [" + step.status + "] — " + action,
-              ),
+              @luna.text(" [" + step.status + "] — " + action),
             ]),
           )
         }
@@ -1239,15 +1167,15 @@ fn render_ci_run_detail_page(
         )
         content.push(@luna.h("ol", [], step_nodes))
       }
-      { status: 200, html: render_layout("CI Run: " + run_id, content) }
+      { status: 200, html: render_layout("CI Run: " + run_id, content), }
     }
-    None => {
-      status: 404,
-      html: render_layout("CI Run", [
-        @luna.h("h1", [], [@luna.text("CI Run: " + run_id)]),
-        @luna.h("p", [], [@luna.text("run not found")]),
-      ]),
-    }
+    None =>
+      {
+        status: 404,
+        html: render_layout("CI Run", [
+          @luna.h("h1", [], [@luna.text("CI Run: " + run_id)]),
+          @luna.h("p", [], [@luna.text("run not found")]),
+        ]),
+      }
   }
 }
-

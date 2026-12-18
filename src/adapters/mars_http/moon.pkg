@@ -1,12 +1,11 @@
 import {
-  "mizchi/luna" @luna,
-  "mizchi/luna/x/components" @components,
-  "mizchi/mars" @mars,
-  "mizchi/markdown" @markdown,
-  "mizchi/sol" @sol,
-  "bit-vcs/bithub/core" @core,
+  "mizchi/luna",
+  "mizchi/luna_components" @components,
+  "mizchi/mars",
+  "mizchi/markdown",
+  "mizchi/sol",
+  "bit-vcs/bithub/core",
+  "moonbitlang/core/json",
 }
 
-options(
-  "supported-targets": "js",
-)
+supported_targets = "js"

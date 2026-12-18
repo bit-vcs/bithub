@@ -9,9 +9,9 @@ pub struct IdbGitRepo {
 }
 
 ///|
-pub fn IdbGitRepo::new(workspace? : String = "/workspace") -> IdbGitRepo {
+pub fn IdbGitRepo::new(workspace~ : String = "/workspace") -> IdbGitRepo {
   let fs = IdbGitFs::new()
-  { fs, root: workspace, git_dir: workspace + "/.git" }
+  { fs, root: workspace, git_dir: workspace + "/.git", }
 }
 
 ///|
@@ -38,10 +38,7 @@ pub fn IdbGitRepo::write_file(
 }
 
 ///|
-pub fn IdbGitRepo::read_file(
-  self : IdbGitRepo,
-  path : String,
-) -> String? {
+pub fn IdbGitRepo::read_file(self : IdbGitRepo, path : String) -> String? {
   let full = self.root + "/" + path
   match idb_fs_get(self.fs.prefix, full) {
     Some(data) => Some(@utf8.decode_lossy(data[:]))
@@ -60,20 +57,15 @@ pub fn IdbGitRepo::add_and_commit(
   let rfs : &@bit.RepoFileSystem = self.fs
   @bitlib.add_paths(fs, rfs, self.root, paths)
   let timestamp = idb_now_epoch()
-  @bitlib.commit(
-    fs,
-    rfs,
-    self.root,
-    message,
-    author,
-    timestamp,
-  )
+  @bitlib.commit(fs, rfs, self.root, message, author, timestamp)
 }
 
 ///|
 pub fn IdbGitRepo::head_commit(self : IdbGitRepo) -> @bit.ObjectId? {
   let rfs : &@bit.RepoFileSystem = self.fs
-  @bitlib.resolve_head_commit(rfs, self.git_dir) catch { _ => None }
+  @bitlib.resolve_head_commit(rfs, self.git_dir) catch {
+    _ => None
+  }
 }
 
 ///|

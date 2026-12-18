@@ -1,6 +1,6 @@
 ///|
 pub struct PageResponse {
-  status : Int
+  status : Int32
   html : String
 }
 
@@ -17,7 +17,7 @@ pub fn issue_summary(
   title : String,
   state : String,
 ) -> IssueSummary {
-  { id, title, state }
+  { id, title, state, }
 }
 
 ///|
@@ -30,7 +30,7 @@ pub struct RepoState {
 }
 
 ///|
-pub fn RepoState::new(root : String, route_base? : String = "") -> RepoState {
+pub fn RepoState::new(root : String, route_base~ : String = "") -> RepoState {
   let resolved = @npath.resolve([root])
   let files = scan_repo_files(resolved, 240)
   let issues = load_repo_issues(resolved, 120)
@@ -77,16 +77,16 @@ pub fn RepoState::render_blob(
       match load_repo_file(self.root, rel_path) {
         Some(content) => {
           let body_html = as_view_html(rel_path, content)
-          { status: 200, html: self.render_layout(rel_path, body_html) }
+          { status: 200, html: self.render_layout(rel_path, body_html), }
         }
         None => {
           let body_html = "<p>File not found: " + rel_path + "</p>"
-          { status: 404, html: self.render_layout(rel_path, body_html) }
+          { status: 404, html: self.render_layout(rel_path, body_html), }
         }
       }
     None => {
       let body_html = "<p>Invalid path.</p>"
-      { status: 400, html: self.render_layout("(invalid)", body_html) }
+      { status: 400, html: self.render_layout("(invalid)", body_html), }
     }
   }
 }
@@ -888,7 +888,7 @@ fn strip_query_and_hash(path : String) -> String {
 }
 
 ///|
-fn find_char(s : String, target : Char) -> Int {
+fn find_char(s : String, target : Char) -> Int32 {
   let mut idx = 0
   for c in s {
     if c == target {

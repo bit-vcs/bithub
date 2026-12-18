@@ -4,7 +4,11 @@ extern "js" fn now_epoch_string() -> String =
 
 ///|
 fn timestamp_or_now(raw : String) -> String {
-  if raw.length() > 0 { raw } else { now_epoch_string() }
+  if raw.length() > 0 {
+    raw
+  } else {
+    now_epoch_string()
+  }
 }
 
 ///|
@@ -18,17 +22,14 @@ fn get_spawn_config(ctx : @mars.Context) -> @core.CiSpawnConfig? {
     auth_token: ctx.env_var("CI_ORCHESTRATOR_TOKEN").unwrap_or(""),
     bithub_url: ctx.env_var("BITHUB_PUBLIC_URL").unwrap_or(""),
     bithub_token: ctx.env_var("CI_BITHUB_TOKEN").unwrap_or("tok-write-001"),
-    container_image: ctx.env_var("CI_CONTAINER_IMAGE").unwrap_or(
-      "bithub-ci-runner:latest",
-    ),
+    container_image: ctx
+    .env_var("CI_CONTAINER_IMAGE")
+    .unwrap_or("bithub-ci-runner:latest"),
   })
 }
 
 ///|
-fn require_write(
-  api : @core.ApiState,
-  ctx : @mars.Context,
-) -> @core.TokenInfo? {
+fn require_write(api : @core.ApiState, ctx : @mars.Context) -> @core.TokenInfo? {
   let auth = api.authenticate(ctx.header("Authorization"))
   match auth {
     Authenticated(info) =>
@@ -36,20 +37,20 @@ fn require_write(
         Some(info)
       } else {
         let e : Map[String, Json] = {}
-        e.set("error", "forbidden: write permission required".to_json())
-        ctx.json(e.to_json(), status=403)
+        e.set("error", Json("forbidden: write permission required"))
+        ctx.json(Json(e), status=403)
         None
       }
     InvalidToken => {
       let e : Map[String, Json] = {}
-      e.set("error", "unauthorized: invalid token".to_json())
-      ctx.json(e.to_json(), status=401)
+      e.set("error", Json("unauthorized: invalid token"))
+      ctx.json(Json(e), status=401)
       None
     }
     Anonymous => {
       let e : Map[String, Json] = {}
-      e.set("error", "unauthorized: Bearer token required".to_json())
-      ctx.json(e.to_json(), status=401)
+      e.set("error", Json("unauthorized: Bearer token required"))
+      ctx.json(Json(e), status=401)
       None
     }
   }
@@ -65,7 +66,8 @@ pub fn create_app_from_repo(root : String) -> @mars.Server {
   create_app_with_storage(@core.ApiState::from_repo(root))
 }
 
-///| Assemble the full application: API routes + UI routes.
+///|
+/// Assemble the full application: API routes + UI routes.
 /// API routes (api_routes.mbt) are UI-independent JSON endpoints.
 /// UI routes below can be swapped for a different frontend.
 pub fn create_app_with_storage(api : @core.ApiState) -> @mars.Server {
@@ -77,7 +79,8 @@ pub fn create_app_with_storage(api : @core.ApiState) -> @mars.Server {
   app
 }
 
-///| Register all GET routes that serve HTML pages.
+///|
+/// Register all GET routes that serve HTML pages.
 /// This is the UI layer — depends on luna/mars/markdown for rendering.
 /// Can be replaced with a different UI implementation.
 fn register_ui_routes(app : @mars.Server, api : @core.ApiState) -> Unit {

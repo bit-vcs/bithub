@@ -61,7 +61,7 @@ pub struct WorkflowCallSpec {
 
 ///|
 pub fn new_permissions_spec(
-  values? : Map[String, String] = {},
+  values~ : Map[String, String] = {},
 ) -> PermissionsSpec {
   { values, }
 }
@@ -69,32 +69,32 @@ pub fn new_permissions_spec(
 ///|
 pub fn new_concurrency_spec(
   group : String,
-  cancel_in_progress? : String? = None,
+  cancel_in_progress~ : String? = None,
 ) -> ConcurrencySpec {
-  { group, cancel_in_progress }
+  { group, cancel_in_progress, }
 }
 
 ///|
 pub fn new_workflow_call_input_spec(
-  description? : String = "",
-  required? : Bool = false,
-  default_value? : String? = None,
-  input_type? : String = "",
+  description~ : String = "",
+  required~ : Bool = false,
+  default_value~ : String? = None,
+  input_type~ : String = "",
 ) -> WorkflowCallInputSpec {
-  { description, required, default_value, input_type }
+  { description, required, default_value, input_type, }
 }
 
 ///|
 pub fn new_workflow_call_output_spec(
-  description? : String = "",
-  value? : String = "",
+  description~ : String = "",
+  value~ : String = "",
 ) -> WorkflowCallOutputSpec {
-  { description, value }
+  { description, value, }
 }
 
 ///|
 pub fn new_workflow_call_secret_spec(
-  required? : Bool = false,
+  required~ : Bool = false,
 ) -> WorkflowCallSecretSpec {
   { required, }
 }
@@ -104,36 +104,36 @@ pub fn new_job_container_credentials_spec(
   username : String,
   password : String,
 ) -> JobContainerCredentialsSpec {
-  { username, password }
+  { username, password, }
 }
 
 ///|
 pub fn new_job_container_spec(
   image : String,
-  credentials? : JobContainerCredentialsSpec? = None,
-  env? : Map[String, String] = {},
-  ports? : Array[String] = [],
-  volumes? : Array[String] = [],
-  options? : String? = None,
+  credentials~ : JobContainerCredentialsSpec? = None,
+  env~ : Map[String, String] = {},
+  ports~ : Array[String] = [],
+  volumes~ : Array[String] = [],
+  options~ : String? = None,
 ) -> JobContainerSpec {
-  { image, credentials, env, ports, volumes, options }
+  { image, credentials, env, ports, volumes, options, }
 }
 
 ///|
 pub fn new_workflow_call_spec(
-  inputs? : Map[String, WorkflowCallInputSpec] = {},
-  outputs? : Map[String, WorkflowCallOutputSpec] = {},
-  secrets? : Map[String, WorkflowCallSecretSpec] = {},
+  inputs~ : Map[String, WorkflowCallInputSpec] = {},
+  outputs~ : Map[String, WorkflowCallOutputSpec] = {},
+  secrets~ : Map[String, WorkflowCallSecretSpec] = {},
 ) -> WorkflowCallSpec {
-  { inputs, outputs, secrets }
+  { inputs, outputs, secrets, }
 }
 
 ///|
 pub fn new_run_defaults(
-  shell? : String? = None,
-  working_directory? : String? = None,
+  shell~ : String? = None,
+  working_directory~ : String? = None,
 ) -> RunDefaults {
-  { shell, working_directory }
+  { shell, working_directory, }
 }
 
 ///|
@@ -148,14 +148,14 @@ pub struct PushTrigger {
 
 ///|
 pub fn new_push_trigger(
-  branches? : Array[String] = [],
-  branches_ignore? : Array[String] = [],
-  paths? : Array[String] = [],
-  paths_ignore? : Array[String] = [],
-  tags? : Array[String] = [],
-  tags_ignore? : Array[String] = [],
+  branches~ : Array[String] = [],
+  branches_ignore~ : Array[String] = [],
+  paths~ : Array[String] = [],
+  paths_ignore~ : Array[String] = [],
+  tags~ : Array[String] = [],
+  tags_ignore~ : Array[String] = [],
 ) -> PushTrigger {
-  { branches, branches_ignore, paths, paths_ignore, tags, tags_ignore }
+  { branches, branches_ignore, paths, paths_ignore, tags, tags_ignore, }
 }
 
 ///|
@@ -172,12 +172,12 @@ pub struct PushEvent {
 pub fn new_push_event(
   ref_name : String,
   changed_paths : Array[String],
-  before_sha? : String = "",
-  after_sha? : String = "",
-  repository? : String = "",
-  actor? : String = "",
+  before_sha~ : String = "",
+  after_sha~ : String = "",
+  repository~ : String = "",
+  actor~ : String = "",
 ) -> PushEvent {
-  { ref_name, before_sha, after_sha, changed_paths, repository, actor }
+  { ref_name, before_sha, after_sha, changed_paths, repository, actor, }
 }
 
 ///|
@@ -192,21 +192,21 @@ pub struct StepSpec {
   with_values : Map[String, String]
   if_condition : String
   continue_on_error : String
-  timeout_minutes : Int
+  timeout_minutes : Int32
 }
 
 ///|
 pub fn new_run_step(
   id : String,
   run : String,
-  name? : String = "",
-  shell? : String? = None,
-  working_directory? : String? = None,
-  env? : Map[String, String] = {},
-  if_condition? : String = "success()",
-  with_values? : Map[String, String] = {},
-  continue_on_error? : String = "false",
-  timeout_minutes? : Int = 0,
+  name~ : String = "",
+  shell~ : String? = None,
+  working_directory~ : String? = None,
+  env~ : Map[String, String] = {},
+  if_condition~ : String = "success()",
+  with_values~ : Map[String, String] = {},
+  continue_on_error~ : String = "false",
+  timeout_minutes~ : Int32 = 0,
 ) -> StepSpec {
   {
     id,
@@ -227,12 +227,12 @@ pub fn new_run_step(
 pub fn new_uses_step(
   id : String,
   uses : String,
-  name? : String = "",
-  env? : Map[String, String] = {},
-  if_condition? : String = "success()",
-  with_values? : Map[String, String] = {},
-  continue_on_error? : String = "false",
-  timeout_minutes? : Int = 0,
+  name~ : String = "",
+  env~ : Map[String, String] = {},
+  if_condition~ : String = "success()",
+  with_values~ : Map[String, String] = {},
+  continue_on_error~ : String = "false",
+  timeout_minutes~ : Int32 = 0,
 ) -> StepSpec {
   {
     id,
@@ -270,7 +270,7 @@ pub struct JobSpec {
   services : Map[String, JobContainerSpec]
   container : JobContainerSpec?
   container_image : String?
-  timeout_minutes : Int
+  timeout_minutes : Int32
   environment : String
 }
 
@@ -278,41 +278,41 @@ pub struct JobSpec {
 pub struct JobMatrixSpec {
   rows : Array[Map[String, String]]
   fail_fast : Bool
-  max_parallel : Int?
+  max_parallel : Int32?
 }
 
 ///|
 pub fn new_job_matrix(
   rows : Array[Map[String, String]],
-  fail_fast? : Bool = true,
-  max_parallel? : Int? = None,
+  fail_fast~ : Bool = true,
+  max_parallel~ : Int32? = None,
 ) -> JobMatrixSpec {
-  { rows, fail_fast, max_parallel }
+  { rows, fail_fast, max_parallel, }
 }
 
 ///|
 pub fn new_job(
   id : String,
   steps : Array[StepSpec],
-  name? : String = "",
-  if_condition? : String = "success()",
-  needs? : Array[String] = [],
-  outputs? : Map[String, String] = {},
-  permissions? : PermissionsSpec? = None,
-  concurrency? : ConcurrencySpec? = None,
-  runs_on? : Array[String] = ["ubuntu-latest"],
-  env? : Map[String, String] = {},
-  defaults? : RunDefaults = new_run_defaults(),
-  matrix? : JobMatrixSpec? = None,
-  reusable_workflow? : String? = None,
-  reusable_workflow_with? : Map[String, String] = {},
-  reusable_workflow_secrets? : Map[String, String] = {},
-  reusable_workflow_inherit_secrets? : Bool = false,
-  container? : JobContainerSpec? = None,
-  container_image? : String? = None,
-  services? : Map[String, JobContainerSpec] = {},
-  timeout_minutes? : Int = 0,
-  environment? : String = "",
+  name~ : String = "",
+  if_condition~ : String = "success()",
+  needs~ : Array[String] = [],
+  outputs~ : Map[String, String] = {},
+  permissions~ : PermissionsSpec? = None,
+  concurrency~ : ConcurrencySpec? = None,
+  runs_on~ : Array[String] = ["ubuntu-latest"],
+  env~ : Map[String, String] = {},
+  defaults~ : RunDefaults = new_run_defaults(),
+  matrix~ : JobMatrixSpec? = None,
+  reusable_workflow~ : String? = None,
+  reusable_workflow_with~ : Map[String, String] = {},
+  reusable_workflow_secrets~ : Map[String, String] = {},
+  reusable_workflow_inherit_secrets~ : Bool = false,
+  container~ : JobContainerSpec? = None,
+  container_image~ : String? = None,
+  services~ : Map[String, JobContainerSpec] = {},
+  timeout_minutes~ : Int32 = 0,
+  environment~ : String = "",
 ) -> JobSpec {
   let actual_container = match container {
     Some(spec) => Some(spec)
@@ -369,14 +369,14 @@ pub struct WorkflowSpec {
 pub fn new_workflow(
   name : String,
   jobs : Array[JobSpec],
-  run_name? : String = "",
-  trigger? : PushTrigger = new_push_trigger(),
-  workflow_call? : Bool = false,
-  workflow_call_spec? : WorkflowCallSpec? = None,
-  permissions? : PermissionsSpec? = None,
-  concurrency? : ConcurrencySpec? = None,
-  env? : Map[String, String] = {},
-  defaults? : RunDefaults = new_run_defaults(),
+  run_name~ : String = "",
+  trigger~ : PushTrigger = new_push_trigger(),
+  workflow_call~ : Bool = false,
+  workflow_call_spec~ : WorkflowCallSpec? = None,
+  permissions~ : PermissionsSpec? = None,
+  concurrency~ : ConcurrencySpec? = None,
+  env~ : Map[String, String] = {},
+  defaults~ : RunDefaults = new_run_defaults(),
 ) -> WorkflowSpec {
   {
     name,
@@ -408,10 +408,10 @@ pub struct LocalActionSpec {
 ///|
 pub fn new_local_action(
   steps : Array[StepSpec],
-  name? : String = "",
-  inputs? : Map[String, String] = {},
+  name~ : String = "",
+  inputs~ : Map[String, String] = {},
 ) -> LocalActionSpec {
-  { name, inputs, steps }
+  { name, inputs, steps, }
 }
 
 ///|

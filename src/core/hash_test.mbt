@@ -33,7 +33,7 @@ test "simple_hash handles various string lengths" {
   let short = simple_hash("x")
   let medium = simple_hash("medium_string")
   let long = simple_hash("this_is_a_very_long_string_for_testing_hash_function")
-  
+
   // All should be different
   assert_false(short == medium)
   assert_false(medium == long)
@@ -45,7 +45,7 @@ test "simple_hash handles special characters" {
   let special1 = simple_hash("hello@world.com")
   let special2 = simple_hash("user-name_123")
   let special3 = simple_hash("path/to/file.txt")
-  
+
   // Should handle special characters without issues and produce different hashes
   assert_false(special1 == special2)
   assert_false(special2 == special3)

@@ -6,13 +6,13 @@ pub fn matches_push_trigger(PushTrigger, PushEvent) -> Bool
 
 pub fn new_concurrency_spec(String, cancel_in_progress? : String?) -> ConcurrencySpec
 
-pub fn new_job(String, Array[StepSpec], name? : String, if_condition? : String, needs? : Array[String], outputs? : Map[String, String], permissions? : PermissionsSpec?, concurrency? : ConcurrencySpec?, runs_on? : Array[String], env? : Map[String, String], defaults? : RunDefaults, matrix? : JobMatrixSpec?, reusable_workflow? : String?, reusable_workflow_with? : Map[String, String], reusable_workflow_secrets? : Map[String, String], reusable_workflow_inherit_secrets? : Bool, container? : JobContainerSpec?, container_image? : String?, services? : Map[String, JobContainerSpec], timeout_minutes? : Int, environment? : String) -> JobSpec
+pub fn new_job(String, Array[StepSpec], name? : String, if_condition? : String, needs? : Array[String], outputs? : Map[String, String], permissions? : PermissionsSpec?, concurrency? : ConcurrencySpec?, runs_on? : Array[String], env? : Map[String, String], defaults? : RunDefaults, matrix? : JobMatrixSpec?, reusable_workflow? : String?, reusable_workflow_with? : Map[String, String], reusable_workflow_secrets? : Map[String, String], reusable_workflow_inherit_secrets? : Bool, container? : JobContainerSpec?, container_image? : String?, services? : Map[String, JobContainerSpec], timeout_minutes? : Int32, environment? : String) -> JobSpec
 
 pub fn new_job_container_credentials_spec(String, String) -> JobContainerCredentialsSpec
 
 pub fn new_job_container_spec(String, credentials? : JobContainerCredentialsSpec?, env? : Map[String, String], ports? : Array[String], volumes? : Array[String], options? : String?) -> JobContainerSpec
 
-pub fn new_job_matrix(Array[Map[String, String]], fail_fast? : Bool, max_parallel? : Int?) -> JobMatrixSpec
+pub fn new_job_matrix(Array[Map[String, String]], fail_fast? : Bool, max_parallel? : Int32?) -> JobMatrixSpec
 
 pub fn new_local_action(Array[StepSpec], name? : String, inputs? : Map[String, String]) -> LocalActionSpec
 
@@ -24,9 +24,9 @@ pub fn new_push_trigger(branches? : Array[String], branches_ignore? : Array[Stri
 
 pub fn new_run_defaults(shell? : String?, working_directory? : String?) -> RunDefaults
 
-pub fn new_run_step(String, String, name? : String, shell? : String?, working_directory? : String?, env? : Map[String, String], if_condition? : String, with_values? : Map[String, String], continue_on_error? : String, timeout_minutes? : Int) -> StepSpec
+pub fn new_run_step(String, String, name? : String, shell? : String?, working_directory? : String?, env? : Map[String, String], if_condition? : String, with_values? : Map[String, String], continue_on_error? : String, timeout_minutes? : Int32) -> StepSpec
 
-pub fn new_uses_step(String, String, name? : String, env? : Map[String, String], if_condition? : String, with_values? : Map[String, String], continue_on_error? : String, timeout_minutes? : Int) -> StepSpec
+pub fn new_uses_step(String, String, name? : String, env? : Map[String, String], if_condition? : String, with_values? : Map[String, String], continue_on_error? : String, timeout_minutes? : Int32) -> StepSpec
 
 pub fn new_workflow(String, Array[JobSpec], run_name? : String, trigger? : PushTrigger, workflow_call? : Bool, workflow_call_spec? : WorkflowCallSpec?, permissions? : PermissionsSpec?, concurrency? : ConcurrencySpec?, env? : Map[String, String], defaults? : RunDefaults) -> WorkflowSpec
 
@@ -67,7 +67,7 @@ pub struct JobContainerSpec {
 pub struct JobMatrixSpec {
   rows : Array[Map[String, String]]
   fail_fast : Bool
-  max_parallel : Int?
+  max_parallel : Int32?
 }
 
 pub struct JobSpec {
@@ -90,7 +90,7 @@ pub struct JobSpec {
   services : Map[String, JobContainerSpec]
   container : JobContainerSpec?
   container_image : String?
-  timeout_minutes : Int
+  timeout_minutes : Int32
   environment : String
 }
 
@@ -143,7 +143,7 @@ pub struct StepSpec {
   with_values : Map[String, String]
   if_condition : String
   continue_on_error : String
-  timeout_minutes : Int
+  timeout_minutes : Int32
 }
 
 pub struct WorkflowCallInputSpec {
@@ -189,4 +189,3 @@ pub struct WorkflowSpec {
 // Type aliases
 
 // Traits
-

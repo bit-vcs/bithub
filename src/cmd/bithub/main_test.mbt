@@ -109,12 +109,7 @@ test "ensure_sol_reschedule_symbol installs global function" {
 ///|
 test "parse_cli_options supports relay flags" {
   let options = parse_cli_options([
-    "node",
-    "bithub",
-    ".",
-    "--relay",
-    "relay+http://127.0.0.1:19090",
-    "--relay-sender",
+    "node", "bithub", ".", "--relay", "relay+http://127.0.0.1:19090", "--relay-sender",
     "node-a",
   ])
   assert_eq(options.relay_url, Some("relay+http://127.0.0.1:19090"))
