@@ -46,7 +46,7 @@ extern "js" fn r2_put(
   #| })()
 
 ///|
-extern "js" fn r2_list(
+extern "js" fn r2_list_ffi(
   bucket_name : String,
   prefix : String,
 ) -> FixedArray[String] =
@@ -72,6 +72,11 @@ extern "js" fn r2_list(
   #| })()
 
 ///|
+fn r2_list(bucket_name : String, prefix : String) -> Array[String] {
+  Array::from_fixed_array(r2_list_ffi(bucket_name, prefix))
+}
+
+///|
 extern "js" fn r2_has(bucket_name : String, key : String) -> Bool =
   #| (() => {
   #|   return (bucket_name, key) => {
@@ -95,7 +100,7 @@ pub impl Storage for R2Storage with fn set_string(self, key, value) {
 
 ///|
 pub impl Storage for R2Storage with fn list(self, prefix) {
-  Array::from_fixed_array(r2_list(self.bucket_name, prefix))
+  r2_list(self.bucket_name, prefix)
 }
 
 ///|
